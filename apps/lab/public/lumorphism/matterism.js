@@ -12,7 +12,7 @@
 if (window.Matterism || window.Lumorphism) return;
 const MAXB = 48, MAXT = 6, MAXR = 24, PAD = 40;
 const POUR = "[data-matter],[data-lum],.gel", TEXT = "[data-matter-text],[data-lum-text],.geltext";
-const HUES = { ice: [0.42, 0.6, 1.0], neon: [0.1, 0.75, 1.0], acid: [0.5, 1.0, 0.25], rose: [1.0, 0.32, 0.62], amber: [1.0, 0.58, 0.14] };
+const HUES = { clay: [0.96, 0.5, 0.34], ice: [0.42, 0.6, 1.0], neon: [0.1, 0.75, 1.0], acid: [0.5, 1.0, 0.25], rose: [1.0, 0.32, 0.62], amber: [1.0, 0.58, 0.14] };
 const HUE_LIST = Object.values(HUES);
 const PIGS = { black: [0.02, 0.02, 0.028], red: [0.78, 0.05, 0.16], violet: [0.34, 0.08, 0.78], clear: [0.97, 0.98, 0.99] };
 const PIG_LIST = Object.values(PIGS);
@@ -46,7 +46,7 @@ const DIALS = Object.keys(M0);
 const me = document.currentScript;
 const opt = (k, d) => (me && me.dataset[k] !== undefined && me.dataset[k] !== "" ? me.dataset[k] : d);
 const S = {
-  acc: [0.1, 0.75, 1.0], amb: 1, ambTo: 1, bg: 0, visc: 0.7, pig: 0, glow: 1, mat: "glow", over: 7, bounce: 0.3, bounceAuto: true,
+  acc: [0.96, 0.5, 0.34], amb: 1, ambTo: 1, bg: 0, visc: 0.7, pig: 0, glow: 1, mat: "glow", over: 7, bounce: 0.3, bounceAuto: true,
   haze: 0, hazeTo: 0, warm: 0, warmTo: 0, wet: 0, wetTo: 0, clicks: true,
 };
 
@@ -67,13 +67,12 @@ function parseColor(v) {
 /* ---------- canvas, styles ---------- */
 const css = document.createElement("style");
 css.textContent = `
-html{background:transparent}
 canvas[data-matter-canvas]{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
 :where([data-matter],[data-lum],.gel){background:transparent!important;border-color:transparent!important;box-shadow:none!important;position:relative}
 :where([data-matter],[data-lum],.gel).matter-ink-dark{color:#eef2f8}
 :where([data-matter],[data-lum],.gel).matter-ink-glow,:where([data-matter],[data-lum],.gel).matter-ink-milk{color:#0c0f15}
 :where([data-matter],[data-lum],.gel).matter-ink-page{color:var(--matter-ink)}
-html{--matter-ink:#14171d}html.matter-dark{--matter-ink:#e8ecf2}
+html{--matter-ink:#1f1e1d;background:#efece4}html.matter-dark{--matter-ink:#ecebe6;background:#1b1a19}
 :where([data-matter-text],[data-lum-text],.geltext){color:transparent!important;caret-color:var(--matter-ink)}
 :where([data-matter-text],[data-lum-text],.geltext)::selection{background:rgba(120,170,255,.35)}
 html.matter-nogl :where([data-matter],[data-lum],.gel){background:linear-gradient(#26303f,#141a24)!important;color:#eef2f8;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px rgba(0,0,0,.25)!important}
@@ -222,8 +221,9 @@ vec3 envR(vec3 r, float rough){
 vec3 surface(vec2 p){
   vec2 uv = p / uRes;
   float t = uTime;
-  vec3 day = mix(vec3(.74, .79, .84), vec3(.88, .91, .93), uv.y) * (1. - .22 * length(uv - vec2(.5, .6)));
-  vec3 night = vec3(.0028, .0034, .0052) * (1. - .3 * length(uv - .5));
+  // a warm paper by day and a warm charcoal by night
+  vec3 day = mix(vec3(.79, .765, .705), vec3(.90, .885, .835), uv.y) * (1. - .16 * length(uv - vec2(.5, .6)));
+  vec3 night = vec3(.0105, .0098, .0088) * (1. - .3 * length(uv - .5));
   vec3 base = mix(night, day, uAmb);
   if (uBg == 1){
     vec2 a = vec2(.3 + .15 * sin(t * .11), .7 + .1 * cos(t * .13)), b = vec2(.75 + .1 * cos(t * .09), .3 + .15 * sin(t * .07));
@@ -251,7 +251,7 @@ vec3 surface(vec2 p){
       base = mix(floorN, floorD, uAmb);
     } else {
       float k = s.y - hz;
-      base = mix(night + uAcc * .08 * exp(-k * 14.), mix(vec3(.93, .95, .97), vec3(.8, .85, .9), k * 2.), uAmb);
+      base = mix(night + uAcc * .08 * exp(-k * 14.), mix(vec3(.92, .905, .86), vec3(.82, .8, .75), k * 2.), uAmb);
     }
   } else if (uBg == 4){
     float e = 1.5, h = ripple(p);

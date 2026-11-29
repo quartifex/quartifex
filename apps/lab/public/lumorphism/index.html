@@ -5,223 +5,277 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Matterism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;450;500;560;590;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a material spec from a lab that pours light, calm and exact, the material does the talking
-   IDEA: the craft-resin mixing card turned into an interface: every control and every headline is poured gel
+/* VOICE: a material spec from a lab that pours matter, calm and exact; the material does the talking
+   SHELL: a desktop app's calm: a sidebar for navigation and the room's settings, native controls, warm paper
    PICTURE: one WebGL surface under the whole page; .gel elements and .geltext headings are drawn into it live
-   COLOUR and TYPE: the surface (five kinds, two rooms), glow as the only accent; Rubik + Inter
-   LAYOUT: hero with orb and a studio bar (surface, viscosity), then rules, the component board, tokens */
-:root{color-scheme:light dark;--ink:#121822;--soft:#4a5565;--line:rgba(18,24,34,.14);--on-glow:#0b1020;--on-dark:#eef2f7}
-.dark{--ink:#e9eef5;--soft:#9aa6b6;--line:rgba(255,255,255,.12)}
+   TYPE: a serif for headlines (Lora), the system face for everything you operate */
+:root{color-scheme:light dark;
+  --ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;
+  --serif:Lora,"Iowan Old Style",Georgia,serif;
+  --ink:#1f1e1d;--soft:#6b6a64;--faint:#8f8d86;--line:rgba(31,30,29,.1);--on-glow:#1a1410;--on-dark:#f5f3ee;
+  --panel:rgba(246,244,238,.82);--panel-solid:#f4f2ec;--raise:#fff;--hover:rgba(31,30,29,.06);--sel:rgba(31,30,29,.08);
+  --track:rgba(120,116,106,.16);--accent:#d97757;--accent-ink:#fff;--shadow:0 1px 2px rgba(31,30,29,.08),0 0 0 .5px rgba(31,30,29,.1)}
+.dark{--ink:#ecebe6;--soft:#a6a49d;--faint:#7d7b75;--line:rgba(255,255,255,.08);
+  --panel:rgba(38,37,35,.82);--panel-solid:#262523;--raise:#3a3936;--hover:rgba(255,255,255,.06);--sel:rgba(255,255,255,.08);
+  --track:rgba(255,255,255,.12);--shadow:0 1px 2px rgba(0,0,0,.3),0 0 0 .5px rgba(255,255,255,.08)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:40px}
-body{margin:0;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;background:#cfd6de;overflow-x:clip;transition:color .6s}
-body.dark{background:#05070b}
+html{scroll-padding-top:28px}
+body{margin:0;color:var(--ink);font:15px/1.55 var(--ui);-webkit-font-smoothing:antialiased;background:#efece4;overflow-x:clip;transition:color .6s}
+body.dark{background:#1b1a19}
 #c{position:fixed;inset:0;width:100%;height:100%;z-index:0;display:block;touch-action:pan-y}
-main,header,footer{position:relative;z-index:1}
-.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:18px;padding-bottom:18px}
-.brand{font:800 22px/1 Rubik,sans-serif;letter-spacing:-.01em;padding:6px 0}
-nav{display:flex;gap:18px;flex-wrap:wrap;font-size:14px}
-nav a{color:var(--soft);text-decoration:none}nav a:hover{color:var(--ink)}
-h1{font:800 clamp(44px,8vw,92px)/1 Rubik,sans-serif;letter-spacing:-.02em;margin:0 0 18px;text-wrap:balance}
-h2{font:800 clamp(30px,4vw,46px)/1.08 Rubik,sans-serif;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
-/* gel headings keep their text for reading and selecting; the canvas draws their letters */
+main,footer,.side,.topbar{position:relative;z-index:1}
+a{color:inherit}
+
+/* ---------- app shell ---------- */
+.side{position:fixed;inset:0 auto 0 0;width:260px;z-index:4;display:flex;flex-direction:column;gap:2px;padding:18px 12px 16px;background:var(--panel);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border-right:1px solid var(--line);overflow:auto;transition:background .6s}
+.side .brand{font:600 21px/1 var(--serif);letter-spacing:-.01em;padding:6px 10px 16px;display:flex;align-items:center;gap:10px}
+.mk{width:30px;height:30px;display:block;flex:none;margin:-4px 0}
+.side nav{display:flex;flex-direction:column;gap:1px}
+.side nav a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:8px;text-decoration:none;color:var(--ink);font-size:14px;font-weight:450}
+.side nav a:hover{background:var(--hover)}
+.side nav a.on{background:var(--sel);font-weight:560}
+.side nav svg{width:16px;height:16px;flex:none;opacity:.7}
+.side .grp{font-size:11.5px;font-weight:600;color:var(--faint);padding:18px 10px 6px;letter-spacing:.01em}
+.side .set{display:flex;flex-direction:column;gap:12px;padding:2px 10px}
+.side .foot{margin-top:auto;padding:14px 10px 0;font-size:12px;color:var(--faint)}
+.f{display:flex;flex-direction:column;gap:6px}
+.f .l{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink)}
+.f .l output,.f .l span{color:var(--faint);font-variant-numeric:tabular-nums;font-size:12px}
+.f.inline{flex-direction:row;justify-content:space-between;align-items:center}
+.topbar{display:none}
+main,footer{margin-left:260px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 clamp(22px,4.5vw,56px)}
+
+/* ---------- native controls ---------- */
+.nseg{display:flex;background:var(--track);border-radius:9px;padding:2px;gap:2px}
+.nseg button{all:unset;flex:1;text-align:center;font:500 12.5px/1 var(--ui);color:var(--ink);padding:7px 10px;border-radius:7px;cursor:pointer;white-space:nowrap}
+.nseg button[aria-checked=true]{background:var(--raise);box-shadow:var(--shadow)}
+.nseg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nsw{all:unset;position:relative;width:38px;height:22px;border-radius:11px;background:var(--track);cursor:pointer;flex:none;transition:background .2s}
+.nsw::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.3,.5,1)}
+.nsw[aria-checked=true]{background:var(--accent)}
+.nsw[aria-checked=true]::after{transform:translateX(16px)}
+.nsw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nrange{-webkit-appearance:none;appearance:none;width:100%;height:20px;background:transparent;margin:0;cursor:pointer;--p:50%}
+.nrange::-webkit-slider-runnable-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--p),var(--track) var(--p))}
+.nrange::-moz-range-track{height:4px;border-radius:2px;background:linear-gradient(90deg,var(--accent) var(--p),var(--track) var(--p))}
+.nrange::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:#fff;margin-top:-7px;box-shadow:0 1px 3px rgba(0,0,0,.28),0 0 0 .5px rgba(0,0,0,.08)}
+.nrange::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+.nrange:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}
+.nsel{appearance:none;-webkit-appearance:none;width:100%;font:500 13px var(--ui);color:var(--ink);background:var(--raise);border:0;box-shadow:var(--shadow);border-radius:7px;padding:6px 28px 6px 10px;cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14' fill='none' stroke='%238f8d86' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 9px center}
+.nsel option,.nsel optgroup{color:#1f1e1d;background:#fff}
+.nsel:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.nbtn{all:unset;display:inline-flex;align-items:center;justify-content:center;gap:6px;font:500 13px/1 var(--ui);color:var(--ink);background:var(--raise);box-shadow:var(--shadow);border-radius:7px;padding:8px 12px;cursor:pointer}
+.nbtn:hover{filter:brightness(.97)}
+.nbtn.pri{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.nbtn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);box-shadow:none}
+.nbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;margin-top:22px;padding:10px 14px;background:var(--panel);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border-radius:12px;box-shadow:var(--shadow)}
+.toolbar .f{min-width:150px}
+.toolbar .f.inline{min-width:0;gap:10px;font-size:13px}
+
+/* ---------- type ---------- */
+h1{font:600 clamp(46px,7.2vw,88px)/1.02 var(--serif);letter-spacing:-.025em;margin:0 0 20px;text-wrap:balance}
+h2{font:600 clamp(32px,4.2vw,50px)/1.08 var(--serif);letter-spacing:-.02em;margin:0 0 14px;text-wrap:balance}
 .geltext{color:transparent!important;caret-color:var(--ink)}
-.geltext::selection{background:rgba(120,170,255,.35)}
-h3{font:700 18px/1.25 Rubik,sans-serif;margin:0 0 6px}
+.geltext::selection{background:rgba(217,119,87,.3)}
+h3{font:600 15px/1.3 var(--ui);margin:0 0 6px;letter-spacing:-.005em}
 p{margin:0 0 12px;max-width:62ch}
-.lede{font-size:19px;color:var(--soft);max-width:44ch}
-section{padding:clamp(48px,7vw,96px) 0}
-.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:40px;align-items:center;min-height:min(80vh,780px)}
-.orbbox{display:grid;place-items:center;min-height:360px}
-#orb.gel{width:min(300px,64vw);aspect-ratio:1;border-radius:50%;padding:0}
-.row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
-.gel{background:transparent;border:0;color:var(--on-dark);font:600 15px/1 Inter,sans-serif;position:relative}
+.lede{font-size:18px;line-height:1.6;color:var(--soft);max-width:52ch}
+.eyebrow{font-size:12.5px;font-weight:600;color:var(--accent);letter-spacing:.02em;margin:0 0 14px}
+section{padding:clamp(56px,7vw,104px) 0}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:36px;align-items:center;min-height:min(88vh,820px)}
+.orbbox{display:grid;place-items:center;min-height:340px}
+#orb.gel{width:min(280px,60vw);aspect-ratio:1;border-radius:50%;padding:0}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+
+/* ---------- the poured components, in native proportions ---------- */
+.gel{background:transparent;border:0;color:var(--on-dark);font:590 15px/1 var(--ui);position:relative}
 .gel.lit-ink{color:var(--on-glow)}
 .gel.page-ink{color:var(--ink)}
-.selwrap{display:inline-flex;align-items:center;height:44px;border-radius:22px;padding:0 6px 0 18px}
-.selwrap select{appearance:none;background:transparent;border:0;color:inherit;font:600 15px Inter,sans-serif;padding:0 34px 0 0;height:44px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 16px) 20px,calc(100% - 11px) 20px;background-size:5px 5px;background-repeat:no-repeat}
-.selwrap select option,.selwrap select optgroup{color:#111;background:#fff}
-.selwrap select:focus-visible{outline:2px dashed currentColor;outline-offset:6px}
-.mats h3{grid-column:1/-1;margin:18px 0 -6px;color:var(--soft);font:600 14px Inter,sans-serif}
-.stage{position:relative;height:clamp(380px,52vh,520px);margin-top:20px;border:1px solid var(--line);border-radius:28px;touch-action:none;overflow:hidden}
-.stage .drop{position:absolute;left:0;top:0;border-radius:50%;cursor:grab;touch-action:none}
-.stage .drop.held{cursor:grabbing}
-.stage .tip{position:absolute;left:18px;bottom:14px;font-size:13px;color:var(--soft);pointer-events:none}
-.playbar{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;margin-top:22px}
-.playbar .lab{display:block;font-size:13px;color:var(--soft);margin-bottom:8px}
-.playbar .slider{width:200px}
-.mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:28px}
-.mat{display:flex;flex-direction:column;gap:12px}
-.mat .gel{height:120px;border-radius:30px;display:grid;place-items:center;font:700 17px Rubik,sans-serif}
-.mat p{color:var(--soft);font-size:14.5px;margin:0}
-@media(max-width:860px){.mats{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:520px){.mats{grid-template-columns:1fr}}
-button.gel,a.gel{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;cursor:pointer;text-decoration:none;border-radius:24px}
-button.gel:focus-visible,a.gel:focus-visible,input:focus-visible{outline:2px dashed currentColor;outline-offset:5px}
+button.gel,a.gel{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;cursor:pointer;text-decoration:none;border-radius:12px}
+button.gel:focus-visible,a.gel:focus-visible,input.gel:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 button[disabled]{cursor:not-allowed}
-.studio{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:flex-end;margin-top:34px;padding-top:22px;border-top:1px solid var(--line)}
-.studio label,.studio .lab{display:block;font-size:13px;color:var(--soft);margin-bottom:8px}
-.studio .slider{width:220px}
-.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 36px;margin-top:28px}
-.rules p{color:var(--soft);font-size:15.5px}
-.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:28px}
-.spec{padding:22px 0 26px;border-top:1px solid var(--line)}
-.spec h3{margin-bottom:16px}.spec small{display:block;color:var(--soft);font-size:13px;margin-top:14px}
-.switch{width:68px;height:38px;border-radius:19px;padding:0!important;min-height:0!important}
-.switch .knob{position:absolute;top:5px;left:5px;width:28px;height:28px;border-radius:14px;transition:transform .45s cubic-bezier(.3,1.3,.5,1)}
-.switch[aria-checked=true] .knob{transform:translateX(30px)}
-.seg{display:flex;flex-wrap:wrap}.seg .gel{border-radius:22px;min-height:44px;padding:0 18px;margin-right:-6px}
-.slider{position:relative;height:44px;max-width:420px}
-.slider .track{position:absolute;left:0;right:0;top:12px;height:20px;border-radius:10px}
-.slider .fill{position:absolute;left:0;top:12px;height:20px;border-radius:10px}
-.slider .knob{position:absolute;top:4px;width:36px;height:36px;border-radius:18px;margin-left:-18px}
+.switch{width:51px;height:31px;border-radius:15.5px;padding:0!important;min-height:0!important}
+.switch .knob{position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:13.5px;transition:transform .4s cubic-bezier(.3,1.3,.5,1)}
+.switch[aria-checked=true] .knob{transform:translateX(20px)}
+.gseg{position:relative;display:flex;max-width:360px;height:36px;border-radius:10px}
+.gseg button{all:unset;position:relative;z-index:1;flex:1;text-align:center;font:590 13.5px/36px var(--ui);color:var(--on-dark);cursor:pointer;border-radius:8px}
+.gseg button[aria-checked=true]{color:var(--on-glow)}
+.gseg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gseg .thumb{position:absolute;top:3px;height:30px;border-radius:8px;transition:left .45s cubic-bezier(.3,1.25,.5,1),width .45s cubic-bezier(.3,1.25,.5,1)}
+.slider{position:relative;height:34px;max-width:360px}
+.slider .track{position:absolute;left:0;right:0;top:13px;height:8px;border-radius:4px}
+.slider .fill{position:absolute;left:0;top:13px;height:8px;border-radius:4px}
+.slider .knob{position:absolute;top:3px;width:28px;height:28px;border-radius:14px;margin-left:-14px}
 .slider input{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;margin:0}
-.well{display:block;width:100%;max-width:420px;height:52px;border-radius:16px;padding:0 18px;font:500 16px Inter,sans-serif;color:var(--on-dark);caret-color:#9fe3ff}
-.well::placeholder{color:rgba(238,242,247,.5)}
-.bar{position:relative;height:22px;max-width:420px}
-.bar .gel{position:absolute;top:0;height:22px;border-radius:11px}
-.chip{min-height:34px!important;padding:0 16px!important;border-radius:17px!important;font-size:14px!important}
-.card{border-radius:26px;padding:24px;max-width:420px}
-.card h3{color:#eef2f7}
-.card p{color:rgba(238,242,247,.72);font:400 15px/1.5 Inter,sans-serif;margin:10px 0 18px}
-.card .dot{display:inline-block;width:14px;height:14px;border-radius:7px;vertical-align:middle;margin-right:10px}
-.charge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:24px}
-.charge div{text-align:center;font-size:13px;color:var(--soft)}
-.charge .gel{display:block;height:84px;border-radius:22px;margin-bottom:10px}
-.charge b{display:block;color:var(--ink);font:700 15px Rubik,sans-serif}
-.hues{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;align-items:center}
-.hues .gel{width:54px;height:54px;border-radius:27px;min-height:0;padding:0}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-pre{background:rgba(10,14,20,.86);color:#d6e2ee;border-radius:16px;padding:18px 20px;overflow-x:auto;font:13.5px/1.6 ui-monospace,Menlo,monospace;margin:18px 0 0}
-.copy{font-size:13px;color:var(--soft);background:none;border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;margin-top:10px}
-footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
+.well{display:block;width:100%;max-width:360px;height:44px;border-radius:10px;padding:0 14px;font:400 15px var(--ui);color:var(--on-dark);caret-color:#ffcfb8}
+.well::placeholder{color:rgba(245,243,238,.5)}
+.bar{position:relative;height:8px;max-width:360px;margin:8px 0}
+.bar .gel{position:absolute;top:0;height:8px;border-radius:4px}
+.chip{min-height:28px!important;padding:0 12px!important;border-radius:14px!important;font-size:13px!important}
+.card{border-radius:18px;padding:20px;max-width:360px}
+.card h3{color:#f5f3ee;display:flex;align-items:center}
+.card p{color:rgba(245,243,238,.72);font:400 14.5px/1.5 var(--ui);margin:8px 0 16px}
+.card .dot{display:inline-block;width:10px;height:10px;border-radius:5px;margin-right:10px}
 .checks{display:flex;flex-wrap:wrap;gap:12px 26px}
-.check{display:flex;align-items:center;gap:12px;cursor:pointer;font-size:15px;color:var(--ink)}
-.check .box{width:28px;height:28px;border-radius:9px;display:grid;place-items:center}
-.check .box svg{width:16px;height:16px;opacity:0;transition:opacity .25s}
+.check{display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14.5px;color:var(--ink)}
+.check .box{width:22px;height:22px;border-radius:6px;display:grid;place-items:center}
+.check .box svg{width:13px;height:13px;opacity:0;transition:opacity .25s}
 .check[aria-checked=true] .box svg{opacity:1}
-.check .ring{width:28px;height:28px;border-radius:14px;position:relative}
-.check .ring i{position:absolute;inset:8px;border-radius:6px;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.check .ring{width:22px;height:22px;border-radius:11px;position:relative}
+.check .ring i{position:absolute;inset:6px;border-radius:5px;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
 .check[aria-checked=true] .ring i{transform:scale(1)}
-.check:focus-visible{outline:2px dashed currentColor;outline-offset:4px;border-radius:8px}
-.tabs{position:relative;display:flex;gap:4px;max-width:420px}
-.tabs button{all:unset;position:relative;z-index:1;padding:12px 16px;font:600 15px Inter,sans-serif;color:var(--soft);cursor:pointer;border-radius:20px}
-.tabs button[aria-selected=true]{color:var(--on-glow)}
-.tabs button:focus-visible{outline:2px dashed currentColor}
-.tabs .ind{position:absolute;top:2px;height:40px;border-radius:20px;transition:left .5s cubic-bezier(.3,1.25,.5,1),width .5s cubic-bezier(.3,1.25,.5,1)}
-.tabpanel{color:var(--soft);font-size:14.5px;margin-top:12px;min-height:44px}
-.stepper{display:flex;align-items:center}
-.stepper .gel{min-height:46px;border-radius:23px}
-.stepper .val{min-width:84px;margin:0 -8px;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;height:46px}
-.loader{position:relative;width:120px;height:72px}
+.check:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
+.tabs{position:relative;display:flex;gap:2px;max-width:360px;border-bottom:1px solid var(--line)}
+.tabs button{all:unset;position:relative;z-index:1;padding:10px 14px 12px;font:590 14px var(--ui);color:var(--soft);cursor:pointer}
+.tabs button[aria-selected=true]{color:var(--ink)}
+.tabs button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:6px}
+.tabs .ind{position:absolute;bottom:-3px;height:6px;border-radius:3px;transition:left .5s cubic-bezier(.3,1.25,.5,1),width .5s cubic-bezier(.3,1.25,.5,1)}
+.tabpanel{color:var(--soft);font-size:14px;margin-top:14px;min-height:44px}
+.stepper{display:flex;align-items:center;gap:0}
+.stepper .gel{min-height:36px;width:44px;padding:0;border-radius:10px;font-size:18px}
+.stepper .val{min-width:56px;margin:0 -6px;font-variant-numeric:tabular-nums;display:inline-flex;align-items:center;justify-content:center;height:36px;border-radius:10px}
+.loader{position:relative;width:120px;height:64px}
 .loader .gel{position:absolute;border-radius:50%}
-#toast{position:fixed;right:24px;bottom:24px;z-index:3;border-radius:20px;padding:16px 20px;max-width:320px;display:none;font:500 15px/1.4 Inter,sans-serif}
+#toast{position:fixed;right:22px;top:22px;z-index:6;border-radius:14px;padding:14px 16px;max-width:320px;display:none;font:500 14px/1.4 var(--ui)}
 #toast.show{display:block}
 #lamp{position:fixed;left:0;top:0;width:26px;height:26px;border-radius:13px;pointer-events:none;z-index:0;display:none}
-.pigs{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
-.pigs button{all:unset;cursor:pointer;width:38px;height:38px;border-radius:19px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
-.pigs button[aria-pressed=true]{box-shadow:0 0 0 2px var(--ink)}
-.pigs span{font-size:13px;color:var(--soft);margin-right:6px}
-#insp{position:fixed;right:18px;bottom:18px;z-index:6;width:320px;max-height:min(86vh,720px);overflow:auto;background:rgba(10,14,21,.9);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#eef2f7;border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px 18px;font-size:14px}
+
+/* ---------- sections ---------- */
+.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px 36px;margin-top:30px}
+.rules p{color:var(--soft);font-size:14.5px}
+.rules .n{font:600 13px var(--serif);color:var(--accent);display:block;margin-bottom:8px}
+.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:30px}
+.spec{padding:24px 0 26px;border-top:1px solid var(--line)}
+.spec h3{margin-bottom:16px}.spec small{display:block;color:var(--soft);font-size:13px;margin-top:14px}
+.mats h3{grid-column:1/-1;margin:18px 0 -6px;color:var(--faint);font:600 12px var(--ui);letter-spacing:.02em}
+.mats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:28px}
+.mat{display:flex;flex-direction:column;gap:12px}
+.mat .gel{height:112px;border-radius:20px;display:grid;place-items:center;font:600 18px var(--serif)}
+.mat p{color:var(--soft);font-size:14px;margin:0}
+.stage{position:relative;height:clamp(380px,52vh,520px);margin-top:16px;border-radius:16px;box-shadow:inset 0 0 0 1px var(--line);touch-action:none;overflow:hidden}
+.stage .drop{position:absolute;left:0;top:0;border-radius:50%;cursor:grab;touch-action:none}
+.stage .drop.held{cursor:grabbing}
+.stage .tip{position:absolute;left:16px;bottom:12px;font-size:12.5px;color:var(--faint);pointer-events:none}
+.charge{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin-top:24px}
+.charge div{text-align:center;font-size:12.5px;color:var(--soft)}
+.charge .gel{display:block;height:80px;border-radius:16px;margin-bottom:10px}
+.charge b{display:block;color:var(--ink);font:600 14px var(--ui)}
+.swatches{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.swatches .lab{font-size:13px;color:var(--soft);margin-right:6px;min-width:110px}
+.swatches button{all:unset;cursor:pointer;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
+.swatches button[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel-solid),0 0 0 4px var(--ink)}
+.swatches button:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+pre{background:#1f1e1d;color:#e8e4da;border-radius:12px;padding:18px 20px;overflow-x:auto;font:12.5px/1.65 ui-monospace,"SF Mono",Menlo,monospace;margin:18px 0 0}
+.copy{margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:28px}
+a.gel.tile{border-radius:20px;padding:22px;min-height:168px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-decoration:none;white-space:normal}
+.tile b{font:600 22px/1.15 var(--serif)}
+.tile span{font:400 14px/1.5 var(--ui);opacity:.85;max-width:38ch}
+footer{padding:40px 0 64px;color:var(--faint);font-size:13px}
+
+/* ---------- inspector, like a native inspector panel ---------- */
+#insp{position:fixed;right:16px;top:16px;z-index:6;width:300px;max-height:calc(100vh - 32px);overflow:auto;background:var(--panel);-webkit-backdrop-filter:saturate(1.6) blur(24px);backdrop-filter:saturate(1.6) blur(24px);color:var(--ink);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.18),var(--shadow);padding:14px 16px;font-size:13px}
 #insp[hidden]{display:none}
-#insp .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px}
-#insp .top b{font:700 16px Rubik,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#insp .x{all:unset;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border-radius:8px;font-size:20px;color:#a9b3bf}
-#insp .x:hover{background:rgba(255,255,255,.1)}
-#insp .hint{color:#9aa6b6;font-size:12.5px;margin:0 0 10px}
-#insp label{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:10px 0;color:#d5dde7}
-#insp label output{color:#9aa6b6;font-variant-numeric:tabular-nums}
-#insp input[type=range]{grid-column:1/-1;width:100%;accent-color:#9fd8ff;height:24px;margin:0}
+#insp .top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+#insp .top b{font:600 14px var(--ui);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#insp .x{all:unset;cursor:pointer;width:24px;height:24px;display:grid;place-items:center;border-radius:12px;font-size:15px;color:var(--soft);background:var(--track)}
+#insp .hint{color:var(--soft);font-size:12px;margin:0 0 8px}
+#insp label{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin:10px 0;color:var(--ink)}
+#insp label output{color:var(--faint);font-variant-numeric:tabular-nums}
+#insp input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);height:18px;margin:0}
 #insp .opts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0 4px}
-#insp .opts button{all:unset;cursor:pointer;width:30px;height:30px;border-radius:15px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.2)}
-#insp .opts button[aria-pressed=true]{box-shadow:0 0 0 2px #fff}
-#insp .opts .acc{width:auto;padding:0 10px;border-radius:15px;font-size:12.5px;line-height:30px;color:#d5dde7}
-#insp .sub{color:#9aa6b6;font-size:12.5px;margin-top:12px}
-#insp code{display:block;background:rgba(255,255,255,.06);border-radius:10px;padding:10px;margin-top:8px;font:12.5px/1.5 ui-monospace,Menlo,monospace;color:#cfe1f2;white-space:pre-wrap;word-break:break-word}
+#insp .opts button{all:unset;cursor:pointer;width:24px;height:24px;border-radius:12px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
+#insp .opts button[aria-pressed=true]{box-shadow:0 0 0 2px var(--panel-solid),0 0 0 3.5px var(--ink)}
+#insp .opts .acc{width:auto;padding:0 10px;border-radius:12px;font-size:12px;line-height:24px;color:var(--ink);background:var(--raise);box-shadow:var(--shadow)}
+#insp .sub{color:var(--faint);font-size:11.5px;font-weight:600;margin-top:14px}
+#insp code{display:block;background:var(--track);border-radius:8px;padding:10px;margin-top:8px;font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);white-space:pre-wrap;word-break:break-word}
 #insp .acts{display:flex;gap:8px;margin-top:12px}
-#insp .acts button{flex:1;cursor:pointer;background:rgba(255,255,255,.08);color:#eef2f7;border:1px solid rgba(255,255,255,.14);border-radius:10px;padding:10px;font:500 13.5px Inter,sans-serif}
-#insp .acts button:hover{background:rgba(255,255,255,.14)}
-#insp button:focus-visible,#insp input:focus-visible{outline:2px dashed #9fd8ff;outline-offset:2px}
+#insp .acts button{all:unset;flex:1;text-align:center;cursor:pointer;background:var(--raise);box-shadow:var(--shadow);color:var(--ink);border-radius:7px;padding:8px;font:500 13px var(--ui)}
+#insp button:focus-visible,#insp input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .tuning .gel,.tuning .geltext{cursor:crosshair!important}
-.tuning .gel:hover,.tuning .geltext:hover{outline:1px dashed rgba(159,216,255,.7);outline-offset:6px}
-.tsel{outline:2px dashed #9fd8ff!important;outline-offset:6px}
+.tuning .gel:hover,.tuning .geltext:hover{outline:1px dashed var(--accent);outline-offset:6px}
+.tsel{outline:2px dashed var(--accent)!important;outline-offset:6px}
 /* without WebGL the language falls back to flat CSS pours */
 .nogl #c{display:none}
-.nogl .gel{background:linear-gradient(#26303f,#141a24);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px rgba(0,0,0,.25)}
-.nogl .gel.lit-ink{background:radial-gradient(circle at 40% 35%,#eaf6ff,#7cc8ff);box-shadow:0 0 26px rgba(124,200,255,.8),inset 0 1px 0 #fff}
+.nogl .gel{background:linear-gradient(#3a3532,#22201e);box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 8px 18px rgba(0,0,0,.2)}
+.nogl .gel.lit-ink{background:radial-gradient(circle at 40% 35%,#ffe9dc,#e88a68);box-shadow:0 0 24px rgba(217,119,87,.7),inset 0 1px 0 #fff}
 .nogl .geltext{color:var(--ink)!important}
-@media(max-width:860px){.hero{grid-template-columns:1fr;min-height:0;padding-top:24px}.orbbox{min-height:300px}.rules{grid-template-columns:1fr}.board{grid-template-columns:1fr}}
-@media(max-width:520px){nav{display:none}.charge{grid-template-columns:repeat(3,minmax(0,1fr))}.seg .gel{padding:0 12px}}
+
+/* ---------- narrow screens: the sidebar becomes a sheet ---------- */
+@media(max-width:1020px){
+  main,footer{margin-left:0}
+  .topbar{display:flex;position:sticky;top:0;z-index:5;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--panel);-webkit-backdrop-filter:saturate(1.6) blur(22px);backdrop-filter:saturate(1.6) blur(22px);border-bottom:1px solid var(--line)}
+  .topbar b{font:600 18px var(--serif);display:flex;align-items:center;gap:8px}
+  .side{transform:translateX(-102%);transition:transform .3s cubic-bezier(.3,1,.4,1),background .6s;box-shadow:0 0 40px rgba(0,0,0,.2)}
+  .side.open{transform:none}
+  .hero{grid-template-columns:1fr;min-height:0;padding-top:28px}.orbbox{min-height:280px}
+  .rules,.board,.tiles{grid-template-columns:1fr}.mats{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:520px){.mats{grid-template-columns:1fr}.charge{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 </head>
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
-<header><div class="wrap">
- <div class="brand geltext" data-t=".2" data-glow="accent">Matterism</div>
- <nav><a href="#rules">Rules</a><a href="#components">Components</a><a href="#materials">Materials</a><a href="#play">Interactions</a><a href="#tokens">Tokens</a><a href="#use">The kit</a></nav>
- <button class="gel switch" id="room" role="switch" aria-checked="false" aria-label="Lights off" data-t=".86" data-glow="accent"><span class="knob gel" data-t=".7" data-z="1" data-glow="accent"></span></button>
-</div></header>
-<main>
+<div class="topbar"><b><canvas class="mk" data-matter-mark aria-hidden="true"></canvas>Matterism</b><button class="nbtn" id="menu" aria-expanded="false" aria-controls="side">Settings</button></div>
+<aside class="side" id="side" aria-label="Navigation and settings">
+ <div class="brand"><canvas class="mk" data-matter-mark aria-hidden="true"></canvas>Matterism</div>
+ <nav aria-label="Sections">
+  <a href="#top"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="8" cy="8" r="5.5"/></svg>Overview</a>
+  <a href="#rules"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 4h10M3 8h10M3 12h6"/></svg>Principles</a>
+  <a href="#components"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="2.5" width="4.5" height="4.5" rx="1.2"/><rect x="2.5" y="9" width="4.5" height="4.5" rx="1.2"/><rect x="9" y="9" width="4.5" height="4.5" rx="1.2"/></svg>Components</a>
+  <a href="#materials"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2.5c2.6 3 4 5 4 6.8a4 4 0 0 1-8 0c0-1.8 1.4-3.8 4-6.8z"/></svg>Materials</a>
+  <a href="#play"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="9" r="3.5"/><circle cx="11" cy="6" r="2.5"/></svg>Where pours meet</a>
+  <a href="#tokens"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M3 5.5h10M3 10.5h10"/><circle cx="6" cy="5.5" r="1.6" fill="currentColor"/><circle cx="10.5" cy="10.5" r="1.6" fill="currentColor"/></svg>Tokens</a>
+  <a href="#use"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M6 3H3.5v9.5H13V10M9 2.5h4.5V7M13.5 2.5 7.5 8.5"/></svg>The kit and studies</a>
+ </nav>
+ <div class="grp">Room</div>
+ <div class="set">
+  <div class="nseg" id="room" role="radiogroup" aria-label="Room light"><button role="radio" aria-checked="true" data-v="1">Lights on</button><button role="radio" aria-checked="false" data-v="0">Lights off</button></div>
+  <div class="f"><label class="l" for="bgsel">Surface</label>
+   <select class="nsel" id="bgsel"><option value="0">Table</option><option value="1">Gradient</option><option value="2">Flow</option><option value="3">Depth</option><option value="4">Ripple</option></select></div>
+  <div class="f"><label class="l" for="matsel">Material</label><select class="nsel" id="matsel"></select></div>
+  <div class="f"><div class="l"><label for="visc">Viscosity</label><span id="viscv">honey</span></div><input class="nrange" id="visc" type="range" min="0" max="100" value="70"></div>
+  <div class="f"><div class="l"><label for="glowin">Glow</label><span id="glowv">100%</span></div><input class="nrange" id="glowin" type="range" min="0" max="100" value="50"></div>
+  <div class="f inline"><span class="l" id="lampl">Carry a light</span><button class="nsw" id="lampsw" role="switch" aria-checked="true" aria-labelledby="lampl"></button></div>
+  <button class="nbtn" id="tunebtn" aria-pressed="false">Tune a pour</button>
+ </div>
+ <div class="foot">A Quartifex Lab concept</div>
+</aside>
+<main id="top">
 <section class="wrap hero">
  <div>
-  <h1 class="geltext" data-t=".32" data-glow="accent">Interfaces poured from light.</h1>
-  <p class="lede">Matterism is a design language in which every surface, and every headline, is poured matter: glowing gel, clear water, glass, metal, drifting smoke. A control's state is its mix: more light when it is live, more ink when it rests.</p>
-  <div class="row" style="margin-top:26px">
-   <a class="gel" href="#components" data-t=".08" data-glow="accent">See it work</a>
-   <a class="gel" href="#rules" data-t=".62" data-glow="accent">Read the rules</a>
-  </div>
-  <div class="studio">
-   <div><span class="lab" id="bgl">Surface</span>
-    <div class="seg" id="bg" role="radiogroup" aria-labelledby="bgl">
-     <button class="gel" role="radio" data-bg="0" data-t=".1" data-glow="accent">Table</button>
-     <button class="gel" role="radio" data-bg="1" data-t=".84" data-glow="accent">Gradient</button>
-     <button class="gel" role="radio" data-bg="2" data-t=".84" data-glow="accent">Flow</button>
-     <button class="gel" role="radio" data-bg="3" data-t=".84" data-glow="accent">Depth</button>
-     <button class="gel" role="radio" data-bg="4" data-t=".84" data-glow="accent">Ripple</button>
-    </div></div>
-   <div><label for="visc">Viscosity: <span id="viscv">honey</span></label>
-    <div class="slider" data-key="visc">
-     <div class="gel track" data-t=".9" data-glow="accent"></div>
-     <div class="gel fill" data-t=".2" data-z="1" data-glow="accent"></div>
-     <div class="gel knob" data-t=".02" data-z="2" data-glow="accent"></div>
-     <input id="visc" type="range" min="0" max="100" value="70">
-    </div></div>
-   <div><label for="glowin">Glow: <span id="glowv">100%</span></label>
-    <div class="slider" data-key="glow">
-     <div class="gel track" data-t=".9" data-glow="accent"></div>
-     <div class="gel fill" data-t=".2" data-z="1" data-glow="accent"></div>
-     <div class="gel knob" data-t=".02" data-z="2" data-glow="accent"></div>
-     <input id="glowin" type="range" min="0" max="100" value="50">
-    </div></div>
-   <div><span class="lab" id="lampl">Carry a light</span>
-    <button class="gel switch" id="lampsw" role="switch" aria-checked="true" aria-labelledby="lampl" data-t=".86" data-glow="accent"><span class="knob gel" data-t=".06" data-z="1" data-glow="accent"></span></button></div>
-   <div><span class="lab" id="matl">Material</span>
-    <span class="gel selwrap" data-t=".84" data-glow="accent" data-mat="glow"><select id="matsel" aria-labelledby="matl"></select></span></div>
-   <div><span class="lab">Each pour</span>
-    <button class="gel" id="tunebtn" aria-pressed="false" data-t=".55" data-glow="accent">Tune a pour</button></div>
+  <p class="eyebrow">A design language</p>
+  <h1 class="geltext" data-t=".32" data-glow="accent">Interfaces, made of matter.</h1>
+  <p class="lede">In Matterism every control and every headline is a material with a state: gas, liquid, gel or solid. Fourteen materials share one model, from drifting smoke and glowing gel to glass and chrome. Light moves through them, spills between them and falls as shadow, and a control's state is simply its mix.</p>
+  <div class="row" style="margin-top:28px">
+   <a class="gel" href="#components" data-t=".08" data-glow="accent">See it live</a>
+   <a class="gel" href="#use" data-t=".62" data-glow="accent">Take the kit</a>
   </div>
  </div>
  <div class="orbbox"><button class="gel" id="orb" data-t=".04" data-glow="accent" aria-label="Pour a new colour into the orb"></button></div>
 </section>
 
 <section class="wrap" id="rules">
- <h2 class="geltext" data-t=".5" data-glow="accent">Six rules for a material that glows.</h2>
+ <h2 class="geltext" data-t=".5" data-glow="accent">Six principles of poured matter.</h2>
  <div class="rules">
-  <div><h3>Everything is poured</h3><p>Shapes are puddles with a raised, rounded edge and a flat top. No hairline borders, no flat fills: thickness and gloss say where a surface starts.</p></div>
-  <div><h3>State is the mix</h3><p>Never swap colours to show state. Live, hovered and pressed controls carry more glow pigment; resting ones less; disabled ones are nearly all black.</p></div>
-  <div><h3>Light spills</h3><p>A glowing control lights the surface around it, and its light lands on the controls beside it, catching their gloss and rims. Focus is a brighter spill, not a ring.</p></div>
-  <div><h3>Related things merge</h3><p>Grouped controls touch and flow into one body. A toggle's drop slides through its track; a slider's fill and handle are one pour.</p></div>
-  <div><h3>Two rooms, one material</h3><p>Light mode and dark mode are the room's lights, not two palettes. The gel is the same; in the dark the glow carries the interface.</p></div>
-  <div><h3>Gel is thick</h3><p>A press spreads the gel and sends a ripple across it; it settles at the speed its viscosity allows. Viscosity is a token, from water to honey.</p></div>
+  <div><span class="n">i</span><h3>Everything is poured</h3><p>A surface has depth, a rounded edge and gloss. There are no hairlines and no flat fills: thickness and light say where a thing begins.</p></div>
+  <div><span class="n">ii</span><h3>State is the mix</h3><p>Colour never changes to signal state. A live control carries more light, a resting one more ink; a disabled one is almost all ink.</p></div>
+  <div><span class="n">iii</span><h3>Matter has a state</h3><p>Gas, liquid, gel or solid. The state decides how a surface merges, ripples and yields, and viscosity sets its pace, from water to tar.</p></div>
+  <div><span class="n">iv</span><h3>Light travels</h3><p>Glow spills onto the surface and its neighbours. Clear bodies bend what lies beneath and focus light into their shadow; opaque ones cast shade.</p></div>
+  <div><span class="n">v</span><h3>Related things merge</h3><p>Grouped controls flow into one body. A switch's drop slides through its track; a slider's fill and handle are a single pour.</p></div>
+  <div><span class="n">vi</span><h3>The room is real</h3><p>Light and dark are the room's lights, not two palettes. The room can follow the real sky: rain on the surface, haze in heavy air, warmth at dusk.</p></div>
  </div>
 </section>
 
 <section class="wrap" id="components">
- <h2 class="geltext" data-t=".5" data-glow="accent">The components, live.</h2>
- <p class="lede">Hover, press, tab through, drag. Everything below is the same material at different mixes.</p>
+ <h2 class="geltext" data-t=".5" data-glow="accent">Components, live.</h2>
+ <p class="lede">Hover, press, tab through, drag. Each is the same material at a different mix, shaped to the proportions of a native interface.</p>
  <div class="board">
   <div class="spec"><h3>Buttons</h3>
    <div class="row">
@@ -230,20 +284,19 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
     <button class="gel" data-t=".9" data-glow="accent">Quiet</button>
     <button class="gel" data-t=".97" data-glow="accent" disabled>Disabled</button>
    </div>
-   <small>Charge 90%, 45%, 10%, 3%. Hover adds glow, pressing floods it.</small></div>
+   <small>Charge 90%, 45%, 10%, 3%. Hover adds light; a press floods it.</small></div>
   <div class="spec"><h3>Switches</h3>
    <div class="row">
     <button class="gel switch toggle" role="switch" aria-checked="true" aria-label="Notifications" data-t=".86" data-glow="accent"><span class="knob gel" data-t=".06" data-z="1" data-glow="accent"></span></button>
     <button class="gel switch toggle" role="switch" aria-checked="false" aria-label="Location" data-t=".86" data-glow="accent"><span class="knob gel" data-t=".7" data-z="1" data-glow="accent"></span></button>
    </div>
-   <small>The drop is charged when on and dims as it slides off.</small></div>
+   <small>The drop is charged when on, and dims as it slides away.</small></div>
   <div class="spec"><h3>Segmented control</h3>
-   <div class="seg" id="view" role="radiogroup" aria-label="View">
-    <button class="gel" role="radio" data-t=".1" data-glow="accent">Day</button>
-    <button class="gel" role="radio" data-t=".84" data-glow="accent">Week</button>
-    <button class="gel" role="radio" data-t=".84" data-glow="accent">Month</button>
+   <div class="gseg gel" id="view" role="radiogroup" aria-label="View" data-t=".9" data-glow="accent">
+    <span class="thumb gel" data-t=".08" data-z="1" data-glow="accent"></span>
+    <button role="radio" aria-checked="true">Day</button><button role="radio" aria-checked="false">Week</button><button role="radio" aria-checked="false">Month</button>
    </div>
-   <small>Three drops poured close enough to merge into one body.</small></div>
+   <small>One track, one charged drop that travels to the choice.</small></div>
   <div class="spec"><h3>Slider</h3>
    <div class="slider" data-key="bright">
     <div class="gel track" data-t=".9" data-glow="accent"></div>
@@ -251,10 +304,10 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
     <div class="gel knob" data-t=".02" data-z="2" data-glow="accent"></div>
     <input type="range" min="0" max="100" value="62" aria-label="Brightness">
    </div>
-   <small>The fill is glow poured into the track: <span id="brightv">62</span>%.</small></div>
+   <small>The fill is light poured into the track: <span id="brightv">62</span>%.</small></div>
   <div class="spec"><h3>Text field</h3>
    <input class="gel well" data-t=".93" data-glow="accent" placeholder="Your email" aria-label="Your email">
-   <small>A dark well; the edge lights up while you type.</small></div>
+   <small>A dark well whose edge lights while you type.</small></div>
   <div class="spec"><h3>Progress</h3>
    <div class="bar"><div class="gel" style="left:0;right:0" data-t=".9" data-glow="accent"></div><div class="gel" id="barfill" style="left:0;width:40%" data-t=".06" data-z="1" data-glow="accent"></div></div>
    <small>Charge rises with the work; the leading edge burns brightest.</small></div>
@@ -268,20 +321,20 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
    <small>Hue carries meaning; charge carries importance.</small></div>
   <div class="spec"><h3>Checks and radios</h3>
    <div class="checks">
-    <div class="check" role="checkbox" tabindex="0" aria-checked="true"><span class="gel box" data-t=".85" data-glow="accent"><svg viewBox="0 0 16 16" fill="none" stroke="#0b1020" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>Autosave</div>
-    <div class="check" role="checkbox" tabindex="0" aria-checked="false"><span class="gel box" data-t=".85" data-glow="accent"><svg viewBox="0 0 16 16" fill="none" stroke="#0b1020" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>Sync</div>
+    <div class="check" role="checkbox" tabindex="0" aria-checked="true"><span class="gel box" data-t=".85" data-glow="accent"><svg viewBox="0 0 16 16" fill="none" stroke="#1a1410" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>Autosave</div>
+    <div class="check" role="checkbox" tabindex="0" aria-checked="false"><span class="gel box" data-t=".85" data-glow="accent"><svg viewBox="0 0 16 16" fill="none" stroke="#1a1410" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3L13 4.5"/></svg></span>Sync</div>
    </div>
    <div class="checks" role="radiogroup" aria-label="Quality" style="margin-top:16px" id="radios">
     <div class="check" role="radio" tabindex="0" aria-checked="true"><span class="gel ring" data-t=".88" data-glow="accent"><i class="gel" data-t=".04" data-z="1" data-glow="accent"></i></span>Draft</div>
     <div class="check" role="radio" tabindex="-1" aria-checked="false"><span class="gel ring" data-t=".88" data-glow="accent"><i class="gel" data-t=".04" data-z="1" data-glow="accent"></i></span>Final</div>
    </div>
-   <small>A checked box fills with glow; a chosen radio grows a charged drop.</small></div>
+   <small>A checked box fills with light; a chosen radio grows a charged drop.</small></div>
   <div class="spec"><h3>Tabs</h3>
    <div class="tabs" role="tablist" id="tabs">
     <span class="gel ind" data-t=".06" data-glow="accent"></span>
     <button role="tab" aria-selected="true">Overview</button><button role="tab" aria-selected="false">Specs</button><button role="tab" aria-selected="false">Notes</button>
    </div>
-   <div class="tabpanel" id="tabp">A drop of glow slides under the open tab and stretches as it travels.</div>
+   <div class="tabpanel" id="tabp">A drop of light slides beneath the open tab and stretches as it travels.</div>
    <small>The marker is one pour that moves; the tabs themselves stay quiet.</small></div>
   <div class="spec"><h3>Stepper</h3>
    <div class="stepper">
@@ -295,97 +348,78 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
     <span class="gel" data-t=".02" data-z="1" data-glow="accent"></span><span class="gel" data-t=".3" data-glow="accent"></span><span class="gel" data-t=".5" data-glow="accent"></span><span class="gel" data-t=".7" data-glow="accent"></span>
    </div>
    <small>Drops chase one another and merge as they pass.</small></div>
-  <div class="spec"><h3>Toast</h3>
-   <button class="gel" data-t=".55" data-glow="accent" id="toastbtn">Send a message</button>
+  <div class="spec"><h3>Notification</h3>
+   <button class="gel" data-t=".55" data-glow="accent" id="toastbtn">Send a notice</button>
    <small>A notice pours in at the corner, glows while it matters, then drains away.</small></div>
   <div class="spec"><h3>Card</h3>
    <div class="gel card" data-t=".9" data-glow="accent">
     <h3><span class="dot gel" data-t="0" data-z="1" data-glow="2" id="pulse"></span>Render finished</h3>
-    <p>Nadī, 70 million raindrops. The file is ready to open.</p>
+    <p>Nadī, seventy million raindrops. The file is ready to open.</p>
     <button class="gel chip" data-t=".1" data-z="1" data-glow="accent">Open</button>
    </div>
-   <small>A slab of dark gel; only what wants attention glows.</small></div>
+   <small>A slab of dark matter; only what asks for attention glows.</small></div>
  </div>
 </section>
 
 <section class="wrap" id="materials">
- <h2 class="geltext" data-t=".5" data-glow="accent" data-mat="glow">One model, every material.</h2>
- <p class="lede">Every material here is the same substance with different dials. State runs it from gas through liquid and gel to solid; glow, clarity, refraction, metal, milk, roughness, specular and tint do the rest. Each one below keeps its own dials, whatever the page is set to.</p>
+ <h2 class="geltext" data-t=".5" data-glow="accent" data-mat="glow">Fourteen materials, one model.</h2>
+ <p class="lede">Each is the same substance with different dials. State carries it from gas through liquid and gel to solid; glow, clarity, refraction, metal, milk, roughness, gloss and tint do the rest. Every shadow follows how much light its body lets through.</p>
  <div class="mats">
   <h3>Gas</h3>
-  <div class="mat"><div class="gel" data-t=".3" data-glow="accent" data-mat="smoke">Smoke</div><p>A gas: no surface, a soft drifting edge, light passes through it.</p></div>
-  <div class="mat"><div class="gel" data-t=".1" data-glow="accent" data-mat="plasma">Neon gas</div><p>A glowing gas, like the light in a neon tube.</p></div>
+  <div class="mat"><div class="gel" data-t=".3" data-glow="accent" data-mat="smoke">Smoke</div><p>No surface at all: a soft, drifting edge that light passes through.</p></div>
+  <div class="mat"><div class="gel" data-t=".1" data-glow="accent" data-mat="plasma">Neon gas</div><p>A gas that glows, like the light inside a neon tube.</p></div>
   <h3>Liquid</h3>
-  <div class="mat"><div class="gel" data-t=".1" data-glow="accent" data-mat="glow">Glow gel</div><p>Emits its own light, which spills onto everything near it.</p></div>
-  <div class="mat"><div class="gel" data-t=".12" data-glow="accent" data-mat="liquid">Liquid</div><p>Glow at zero: a coloured liquid that only shows the light it is given.</p></div>
-  <div class="mat"><div class="gel" data-t=".2" data-glow="accent" data-mat="clear">Clear water</div><p>Almost no pigment: it bends what is behind it and focuses light into its shadow.</p></div>
-  <div class="mat"><div class="gel" data-t=".3" data-glow="4" data-pig="1" data-mat="syrup">Tinted syrup</div><p>Thin colour, thick refraction, the warm look of honey.</p></div>
-  <div class="mat"><div class="gel" data-t=".2" data-glow="accent" data-mat="milk">Milk</div><p>Light scatters inside it, so it is soft, bright and opaque.</p></div>
-  <div class="mat"><div class="gel" data-t=".5" data-glow="accent" data-mat="mercury">Mercury</div><p>An opaque liquid mirror of the room above it.</p></div>
+  <div class="mat"><div class="gel" data-t=".1" data-glow="accent" data-mat="glow">Glow gel</div><p>It makes its own light, and that light falls on everything near it.</p></div>
+  <div class="mat"><div class="gel" data-t=".12" data-glow="accent" data-mat="liquid">Liquid</div><p>Glow at zero: a coloured liquid that shows only the light it is given.</p></div>
+  <div class="mat"><div class="gel" data-t=".2" data-glow="accent" data-mat="clear">Clear water</div><p>Almost no pigment. It bends what lies beneath and gathers light into its shadow.</p></div>
+  <div class="mat"><div class="gel" data-t=".3" data-glow="4" data-pig="1" data-mat="syrup">Tinted syrup</div><p>Thin colour and deep refraction; its shadow is tinted like stained glass.</p></div>
+  <div class="mat"><div class="gel" data-t=".2" data-glow="accent" data-mat="milk">Milk</div><p>Light scatters within it, so it is soft, bright and opaque in any room.</p></div>
+  <div class="mat"><div class="gel" data-t=".5" data-glow="accent" data-mat="mercury">Mercury</div><p>An opaque liquid mirror of the room above.</p></div>
   <h3>Gel</h3>
-  <div class="mat"><div class="gel" data-t=".04" data-glow="accent" data-pig="3" data-mat="jelly">Jelly</div><p>Between liquid and solid: it holds its shape but still wobbles.</p></div>
+  <div class="mat"><div class="gel" data-t=".04" data-glow="accent" data-pig="3" data-mat="jelly">Jelly</div><p>Between liquid and solid: it holds its shape and still trembles.</p></div>
   <h3>Solid</h3>
-  <div class="mat"><div class="gel" data-t=".15" data-glow="accent" data-mat="glass">Glass</div><p>A clear solid: sharp gloss, strong bending, a little colour split at the edges.</p></div>
-  <div class="mat"><div class="gel" data-t=".15" data-glow="accent" data-hue="12" data-mat="plastic">Plastic</div><p>An opaque coloured solid with a soft sheen.</p></div>
+  <div class="mat"><div class="gel" data-t=".15" data-glow="accent" data-mat="glass">Glass</div><p>Its face all but disappears; its bevel runs dark and green, and its shadow carries a fine line of light.</p></div>
+  <div class="mat"><div class="gel" data-t=".15" data-glow="accent" data-hue="12" data-mat="plastic">Plastic</div><p>An opaque, coloured solid with a soft sheen.</p></div>
   <div class="mat"><div class="gel" data-t=".2" data-glow="accent" data-hue="150" data-mat="rubber">Rubber</div><p>A matte, deep-coloured solid that barely shines.</p></div>
   <div class="mat"><div class="gel" data-t=".2" data-glow="accent" data-mat="ceramic">Ceramic</div><p>A white glazed solid with a crisp highlight.</p></div>
-  <div class="mat"><div class="gel" data-t=".5" data-glow="accent" data-mat="chrome">Chrome</div><p>A solid mirror, harder and sharper than mercury.</p></div>
+  <div class="mat"><div class="gel" data-t=".5" data-glow="accent" data-mat="chrome">Chrome</div><p>A solid mirror, harder and brighter than mercury.</p></div>
  </div>
 </section>
 
 <section class="wrap" id="play">
- <h2 class="geltext" data-t=".5" data-glow="accent" data-mat="glow">How pours meet.</h2>
- <p class="lede">Drag a drop into another and fling it across. Merging drops pull together, join and mix their colour and material; bouncing ones push off each other at the page's bounce.</p>
- <div class="playbar">
-  <div><span class="lab" id="pl">Scene</span>
-   <div class="seg" id="scene" role="radiogroup" aria-labelledby="pl">
-    <button class="gel" role="radio" data-sc="ink" data-t=".1" data-glow="accent" data-mat="glow">Glow meets ink</button>
-    <button class="gel" role="radio" data-sc="water" data-t=".84" data-glow="accent" data-mat="glow">Glow meets water</button>
-    <button class="gel" role="radio" data-sc="mercury" data-t=".84" data-glow="accent" data-mat="glow">Mercury</button>
-    <button class="gel" role="radio" data-sc="hues" data-t=".84" data-glow="accent" data-mat="glow">Many hues</button>
-    <button class="gel" role="radio" data-sc="bounce" data-t=".84" data-glow="accent" data-mat="glow">Bouncing</button>
-   </div></div>
-  <div><span class="lab" id="mgl">Merge</span>
-   <button class="gel switch" id="mergesw" role="switch" aria-checked="true" aria-labelledby="mgl" data-t=".86" data-glow="accent" data-mat="glow"><span class="knob gel" data-t=".06" data-z="1" data-glow="accent" data-mat="glow"></span></button></div>
-  <div><span class="lab" id="gvl">Gravity</span>
-   <button class="gel switch" id="gravsw" role="switch" aria-checked="false" aria-labelledby="gvl" data-t=".86" data-glow="accent" data-mat="glow"><span class="knob gel" data-t=".7" data-z="1" data-glow="accent" data-mat="glow"></span></button></div>
-  <div><label for="overin">Overflow on touch: <span id="overv">7 px</span></label>
-   <div class="slider" data-key="over">
-    <div class="gel track" data-t=".9" data-glow="accent" data-mat="glow"></div>
-    <div class="gel fill" data-t=".2" data-z="1" data-glow="accent" data-mat="glow"></div>
-    <div class="gel knob" data-t=".02" data-z="2" data-glow="accent" data-mat="glow"></div>
-    <input id="overin" type="range" min="0" max="100" value="23">
-   </div></div>
-  <div><label for="bouncein">Bounce: <span id="bouncev">auto</span></label>
-   <div class="slider" data-key="bounce">
-    <div class="gel track" data-t=".9" data-glow="accent" data-mat="glow"></div>
-    <div class="gel fill" data-t=".2" data-z="1" data-glow="accent" data-mat="glow"></div>
-    <div class="gel knob" data-t=".02" data-z="2" data-glow="accent" data-mat="glow"></div>
-    <input id="bouncein" type="range" min="0" max="100" value="20">
-   </div></div>
-  <div><span class="lab">&nbsp;</span><button class="gel" id="replay" data-t=".55" data-glow="accent" data-mat="glow">Pour again</button></div>
+ <h2 class="geltext" data-t=".5" data-glow="accent" data-mat="glow">Where pours meet.</h2>
+ <p class="lede">Drag a drop into another, or fling it across. Merging drops draw together and share their colour and material; bouncing ones push apart at the page's bounce.</p>
+ <div class="toolbar">
+  <div class="nseg" id="scene" role="radiogroup" aria-label="Scene" style="flex:1 1 420px">
+   <button role="radio" aria-checked="true" data-sc="ink">Glow and ink</button><button role="radio" aria-checked="false" data-sc="water">Glow and water</button><button role="radio" aria-checked="false" data-sc="mercury">Mercury</button><button role="radio" aria-checked="false" data-sc="hues">Many hues</button><button role="radio" aria-checked="false" data-sc="bounce">Bouncing</button>
+  </div>
+  <div class="f inline"><span id="mgl">Merge</span><button class="nsw" id="mergesw" role="switch" aria-checked="true" aria-labelledby="mgl"></button></div>
+  <div class="f inline"><span id="gvl">Gravity</span><button class="nsw" id="gravsw" role="switch" aria-checked="false" aria-labelledby="gvl"></button></div>
+  <div class="f"><div class="l"><label for="overin">Overflow on touch</label><span id="overv">7 px</span></div><input class="nrange" id="overin" type="range" min="0" max="100" value="23"></div>
+  <div class="f"><div class="l"><label for="bouncein">Bounce</label><span id="bouncev">auto</span></div><input class="nrange" id="bouncein" type="range" min="0" max="100" value="20"></div>
+  <button class="nbtn" id="replay">Pour again</button>
  </div>
  <div class="stage" id="stage"><span class="tip">Drag, fling, drop one into another.</span></div>
 </section>
 
 <section class="wrap" id="tokens">
- <h2 class="geltext" data-t=".5" data-glow="accent">Tokens.</h2>
- <p class="lede">Five charges, five hues, four pigments, two rooms, one viscosity. The charges below are a live mixing card: pick a hue and a second pigment.</p>
+ <h2 class="geltext" data-t=".5" data-glow="accent">The tokens.</h2>
+ <p class="lede">Charges, hues, pigments, rooms and pace: the few values every surface is mixed from. The cards below are a live mixing card; choose a hue and a second pigment.</p>
  <div class="charge" id="charge"></div>
- <div class="hues" id="hues"></div>
- <div class="pigs" id="pigs"><span>Second pigment</span></div>
+ <div class="swatches" id="hues"><span class="lab">Hue</span></div>
+ <div class="swatches" id="pigs"><span class="lab">Second pigment</span></div>
  <pre id="code"></pre>
- <button class="copy" id="copy">Copy tokens</button>
+ <button class="nbtn copy" id="copy">Copy tokens</button>
 </section>
 
 <section class="wrap" id="use">
  <h2 class="geltext" data-t=".5" data-glow="accent">Carry it further.</h2>
- <p class="lede">A single self-hosted script brings the material to any page. Three studies are built upon it.</p>
- <div class="seg" style="gap:14px;margin-top:22px">
-  <a class="gel" href="./kit.html" data-t=".1" data-glow="accent">The kit</a>
-  <a class="gel" href="./editor.html" data-t=".7" data-glow="accent">Compose a material</a>
-  <a class="gel" href="./type.html" data-t=".7" data-glow="accent">Gel type</a>
-  <a class="gel" href="./living.html" data-t=".7" data-glow="accent">Living UI</a>
+ <p class="lede">A single self-hosted script brings the material to any page, and three studies are built upon it.</p>
+ <div class="tiles">
+  <a class="gel tile" href="./kit.html" data-t=".1" data-glow="accent"><b>The kit</b><span>One file and a few attributes turn any site's buttons, cards and headings into poured matter.</span></a>
+  <a class="gel tile" href="./editor.html" data-t=".75" data-glow="accent"><b>Compose a material</b><span>Shape a substance by hand, watch it settle on real components, and keep the recipe.</span></a>
+  <a class="gel tile" href="./type.html" data-t=".75" data-glow="accent"><b>Gel type</b><span>Letters that give under a touch, run in slow drips, and gather themselves back into form.</span></a>
+  <a class="gel tile" href="./living.html" data-t=".75" data-glow="accent"><b>Living UI</b><span>A page that keeps the weather: rain across its surface, haze when the air is heavy, warmth at dusk.</span></a>
  </div>
 </section>
 </main>
@@ -421,7 +455,7 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
  </div>
 </aside>
 <div class="gel" id="lamp" data-t="0" data-z="3" data-glow="accent"></div>
-<footer><div class="wrap">Matterism, a Quartifex Lab concept. Rendered live in WebGL 2: emission and absorption through the gel's thickness, refraction, softbox gloss, ripples and light spilled on the surface. Headlines are signed distance fields made from the page's own text.</div></footer>
+<footer><div class="wrap">Matterism, a Quartifex Lab concept. Drawn live in WebGL 2: light emitted and absorbed through each body's thickness, refraction, gloss from two softboxes, shadows that follow transparency, and light spilled across the surface. Headlines are distance fields made from the page's own text.</div></footer>
 <script>
 {
 const MAXB = 48, MAXT = 6, MAXR = 10, PAD = 40;
@@ -431,6 +465,7 @@ const HUES = [
   { n: "Acid", c: [0.5, 1.0, 0.25] },
   { n: "Rose", c: [1.0, 0.32, 0.62] },
   { n: "Amber", c: [1.0, 0.58, 0.14] },
+  { n: "Clay", c: [0.96, 0.5, 0.34] },
 ];
 const PIGS = [
   { n: "Jet black", c: [0.02, 0.02, 0.028], show: "#08090c" },
@@ -463,13 +498,14 @@ const MATS = {
   chrome:  { ...M0, n: "Chrome",       group: "Solid",  refr: 0, metal: 1, state: 1, rough: 0, spec: 1, tint: 0 },
 };
 const STATE_WORD = (v) => (v < 0.2 ? "gas" : v < 0.5 ? "liquid" : v < 0.75 ? "gel" : v < 0.9 ? "soft solid" : "solid");
-const S = { accent: 1, amb: 1, ambTo: 1, bg: 0, visc: 0.7, pig: 0, glow: 1, lamp: true, mat: "glow", over: 7, bounce: 0.3, bounceAuto: true };
+const S = { accent: 5, amb: 1, ambTo: 1, bg: 0, visc: 0.7, pig: 0, glow: 1, lamp: true, mat: "glow", over: 7, bounce: 0.3, bounceAuto: true };
 const $ = (id) => document.getElementById(id);
 
 $("charge").innerHTML = CHARGE.map(([n, c]) => `<div><span class="gel" data-t="${(1 - c).toFixed(2)}" data-glow="accent" data-pig="mix"></span><b>${n}</b>${Math.round(c * 100)}% glow</div>`).join("");
-$("hues").innerHTML = HUES.map((h, i) => `<button class="gel hue" data-t=".06" data-glow="${i}" aria-pressed="${i === S.accent}"><span class="sr">${h.n}</span></button>`).join("");
+$("hues").insertAdjacentHTML("beforeend", HUES.map((h, i) => `<button class="hue" style="background:rgb(${h.c.map((v) => Math.round(v * 255)).join(" ")})" data-glow="${i}" aria-pressed="${i === S.accent}" aria-label="${h.n}" title="${h.n}"></button>`).join(""));
 $("pigs").insertAdjacentHTML("beforeend", PIGS.map((p, i) => `<button style="background:${p.show}" aria-pressed="${i === S.pig}" aria-label="${p.n}" title="${p.n}" data-p="${i}"></button>`).join(""));
 function code() {
+  if (window.MatterismMark) MatterismMark.accent = HUES[S.accent].c;
   const h = HUES[S.accent].c.map((v) => Math.round(v * 255));
   $("code").textContent =
 `/* Matterism tokens */
@@ -609,8 +645,9 @@ vec3 envR(vec3 r, float rough){
 vec3 surface(vec2 p){
   vec2 uv = p / uRes;
   float t = uTime;
-  vec3 day = mix(vec3(.74, .79, .84), vec3(.88, .91, .93), uv.y) * (1. - .22 * length(uv - vec2(.5, .6)));
-  vec3 night = vec3(.0028, .0034, .0052) * (1. - .3 * length(uv - .5));
+  // a warm paper by day and a warm charcoal by night
+  vec3 day = mix(vec3(.79, .765, .705), vec3(.90, .885, .835), uv.y) * (1. - .16 * length(uv - vec2(.5, .6)));
+  vec3 night = vec3(.0105, .0098, .0088) * (1. - .3 * length(uv - .5));
   vec3 base = mix(night, day, uAmb);
   if (uBg == 1){
     vec2 a = vec2(.3 + .15 * sin(t * .11), .7 + .1 * cos(t * .13)), b = vec2(.75 + .1 * cos(t * .09), .3 + .15 * sin(t * .07));
@@ -638,7 +675,7 @@ vec3 surface(vec2 p){
       base = mix(floorN, floorD, uAmb);
     } else {
       float k = s.y - hz;
-      base = mix(night + uAcc * .08 * exp(-k * 14.), mix(vec3(.93, .95, .97), vec3(.8, .85, .9), k * 2.), uAmb);
+      base = mix(night + uAcc * .08 * exp(-k * 14.), mix(vec3(.92, .905, .86), vec3(.82, .8, .75), k * 2.), uAmb);
     }
   } else if (uBg == 4){
     float e = 1.5, h = ripple(p);
@@ -982,27 +1019,34 @@ addEventListener("pointermove", (e) => {
 });
 
 /* switches, segments, sliders, hues, orb */
-function setSwitch(btn, on) { btn.setAttribute("aria-checked", on); byEl.get(btn.querySelector(".knob")).base = on ? 0.06 : 0.7; }
+// gel switches carry a knob whose charge shows the state; native ones only flip their aria state
+function setSwitch(btn, on) { btn.setAttribute("aria-checked", on); const k = btn.querySelector(".knob"), g = k && byEl.get(k); if (g) g.base = on ? 0.06 : 0.7; }
 for (const b of document.querySelectorAll(".toggle")) b.onclick = () => setSwitch(b, b.getAttribute("aria-checked") !== "true");
-const room = $("room");
-room.onclick = () => {
-  const dark = room.getAttribute("aria-checked") !== "true";
-  setSwitch(room, dark); room.setAttribute("aria-label", dark ? "Lights on" : "Lights off");
-  S.ambTo = dark ? 0.02 : 1; code();
-};
-function segment(group, onPick) {
-  const items = [...group.querySelectorAll(".gel")];
-  const pick = (b) => {
-    for (const o of items) { const on = o === b; o.setAttribute("aria-checked", on); byEl.get(o).base = on ? 0.1 : 0.84; byEl.get(o).z = on ? 1 : 0; }
-    onPick?.(b);
-  };
-  items.forEach((b) => { b.onclick = () => pick(b); });
-  pick(items[0]);
+// a native segmented control: one choice at a time, arrow keys move it
+function nseg(group, onPick) {
+  const items = [...group.querySelectorAll("button")];
+  const pick = (b, quiet) => { for (const o of items) { o.setAttribute("aria-checked", o === b); o.tabIndex = o === b ? 0 : -1; } if (!quiet) onPick?.(b); };
+  items.forEach((b, i) => {
+    b.onclick = () => pick(b);
+    b.onkeydown = (e) => { if (/Arrow(Left|Right)/.test(e.key)) { e.preventDefault(); const nx = items[(i + (e.key === "ArrowRight" ? 1 : items.length - 1)) % items.length]; nx.focus(); pick(nx); } };
+  });
+  pick(items.find((b) => b.getAttribute("aria-checked") === "true") || items[0], true);
+  return pick;
 }
-segment($("view"));
+const setRoom = nseg($("room"), (b) => { S.ambTo = +b.dataset.v ? 1 : 0.02; code(); });
 // #lights-off opens the page with the room already dark
-if (location.hash === "#lights-off") { S.amb = 0.02; room.click(); }
-segment($("bg"), (b) => { S.bg = +b.dataset.bg; code(); });
+if (location.hash === "#lights-off") { S.amb = 0.02; setRoom($("room").querySelector('[data-v="0"]')); }
+$("bgsel").onchange = () => { S.bg = +$("bgsel").value; code(); };
+// the poured segmented control: one track, and a charged drop that travels to the choice
+{
+  const box = $("view"), th = box.querySelector(".thumb"), items = [...box.querySelectorAll("button")];
+  const place = (b) => { th.style.left = b.offsetLeft + "px"; th.style.width = b.offsetWidth + "px"; };
+  const pick = nseg(box, (b) => { place(b); const g = byEl.get(th); g.wob = 1; g.flare = 1; });
+  const cur = () => items.find((b) => b.getAttribute("aria-checked") === "true");
+  document.fonts.ready.then(() => place(cur())); addEventListener("resize", () => place(cur())); place(cur());
+}
+// native sliders show their fill through a CSS variable
+for (const r of document.querySelectorAll(".nrange")) { const f = () => r.style.setProperty("--p", ((r.value - r.min) / (r.max - r.min)) * 100 + "%"); r.addEventListener("input", f); f(); }
 const viscWord = (v) => (v < 0.2 ? "water" : v < 0.45 ? "syrup" : v < 0.75 ? "honey" : "tar");
 for (const sl of document.querySelectorAll(".slider")) {
   const inp = sl.querySelector("input");
@@ -1019,6 +1063,13 @@ for (const sl of document.querySelectorAll(".slider")) {
   };
   inp.addEventListener("input", () => { inp.dataset.touched = "1"; sync(); });
   sync();
+}
+{
+  const on = (id, f) => { const r = $(id); r.addEventListener("input", () => { r.dataset.touched = "1"; f(+r.value); }); f(+r.value); };
+  on("visc", (v) => { S.visc = v / 100; $("viscv").textContent = viscWord(S.visc); code(); });
+  on("glowin", (v) => { S.glow = v / 50; $("glowv").textContent = Math.round(S.glow * 100) + "%"; code(); });
+  on("overin", (v) => { S.over = Math.round(v * 0.3 * 2) / 2; $("overv").textContent = S.over + " px"; });
+  on("bouncein", (v) => { if ($("bouncein").dataset.touched) { S.bounceAuto = false; S.bounce = v / 100; $("bouncev").textContent = v + "%"; } });
 }
 for (const b of document.querySelectorAll(".hue")) b.onclick = () => {
   S.accent = +b.dataset.glow;
@@ -1094,6 +1145,19 @@ $("toastbtn").onclick = () => {
   setTimeout(() => { g.show = 0; }, 3600);
   setTimeout(() => { if (!g.show) t.classList.remove("show"); }, 4600);
 };
+// on narrow screens the sidebar is a sheet
+$("menu").onclick = () => { const o = !$("side").classList.contains("open"); $("side").classList.toggle("open", o); $("menu").setAttribute("aria-expanded", o); };
+for (const a of document.querySelectorAll(".side nav a")) a.addEventListener("click", () => { $("side").classList.remove("open"); $("menu").setAttribute("aria-expanded", false); });
+// the sidebar marks the section in view
+{
+  const links = new Map([...document.querySelectorAll(".side nav a")].map((a) => [a.getAttribute("href").slice(1), a]));
+  const mark = () => {
+    let id = "top";
+    for (const k of links.keys()) { const el = document.getElementById(k); if (el && el.getBoundingClientRect().top < innerHeight * 0.35) id = k; }
+    for (const [k, a] of links) { a.classList.toggle("on", k === id); if (k === id) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); }
+  };
+  addEventListener("scroll", mark, { passive: true }); mark();
+}
 // the lamp: a charged drop that follows the pointer at the gel's own pace
 const lamp = $("lamp"), lampG = { x: innerWidth / 2, y: innerHeight / 2, vx: 0, vy: 0, tx: innerWidth / 2, ty: innerHeight / 2 };
 addEventListener("pointermove", (e) => { lampG.tx = e.clientX; lampG.ty = e.clientY; if (S.lamp && e.pointerType === "mouse") lamp.style.display = "block"; });
@@ -1109,7 +1173,6 @@ $("i-pigs").innerHTML = PIGS.map((p, i) => `<button data-p="${i}" style="backgro
 function setTuning(on) {
   tuning = on; document.body.classList.toggle("tuning", on);
   tunebtn.setAttribute("aria-pressed", on); tunebtn.textContent = on ? "Done tuning" : "Tune a pour";
-  byEl.get(tunebtn).base = on ? 0.08 : 0.55;
   insp.hidden = !on;
   if (!on) pick(null);
 }
@@ -1235,7 +1298,7 @@ document.addEventListener("click", (e) => {
   const groups = {};
   for (const [k, m] of Object.entries(MATS)) (groups[m.group] ||= []).push(`<option value="${k}"${k === S.mat ? " selected" : ""}>${m.n}</option>`);
   $("matsel").innerHTML = Object.entries(groups).map(([g, o]) => `<optgroup label="${g}">${o.join("")}</optgroup>`).join("");
-  $("matsel").onchange = (e) => { S.mat = e.target.value; byEl.get($("matsel").parentElement).flare = 1; code(); };
+  $("matsel").onchange = (e) => { S.mat = e.target.value; code(); };
 }
 
 /* ---------- how pours meet: a small physics stage ---------- */
@@ -1346,7 +1409,8 @@ function physics(dt) {
 }
 $("mergesw").onclick = () => { PLAY.merge = !PLAY.merge; setSwitch($("mergesw"), PLAY.merge); };
 $("gravsw").onclick = () => { PLAY.grav = !PLAY.grav; setSwitch($("gravsw"), PLAY.grav); };
-segment($("scene"), (b) => pour(b.dataset.sc));
+nseg($("scene"), (b) => pour(b.dataset.sc));
+pour("ink");
 $("replay").onclick = () => pour(scene);
 const well = document.querySelector(".well");
 well.addEventListener("input", () => { byEl.get(well).flare = 1; });
@@ -1487,5 +1551,6 @@ function frame(now) {
 requestAnimationFrame(frame);
 }
 </script>
+<script src="./mark.js" data-favicon></script>
 </body>
 </html>

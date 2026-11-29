@@ -5,31 +5,32 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Gel type · Matterism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;450;500;590;600&display=swap" rel="stylesheet">
 <style>
+:root{--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;--serif:Lora,"Iowan Old Style",Georgia,serif;--accent:#d97757}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--matter-ink);display:flex;flex-direction:column}
+body{margin:0;min-height:100vh;font:15px/1.5 var(--ui);color:var(--matter-ink);display:flex;flex-direction:column}
 a{color:inherit}
 header{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,48px);gap:16px;flex-wrap:wrap}
 header a{text-decoration:none;font-weight:500;opacity:.75}
-.brand{font:800 18px Rubik}
+.brand{font:600 18px var(--serif)}
 main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(20px,5vw,72px) 40px}
-.goo{font:900 clamp(64px,13vw,190px)/.95 Rubik,sans-serif;letter-spacing:-.03em;margin:0;outline:0;max-width:12ch;overflow-wrap:break-word}
+.goo{font:700 clamp(64px,13vw,190px)/.95 var(--serif);letter-spacing:-.03em;margin:0;outline:0;max-width:12ch;letter-spacing:-.025em;overflow-wrap:break-word}
 .hint{margin:28px 0 0;max-width:52ch;opacity:.8}
 .bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;margin:46px 0 0}
 .grp{display:flex;flex-direction:column;gap:8px}
-.lab{font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.lab{font:590 11px var(--ui);letter-spacing:.08em;text-transform:uppercase;opacity:.65}
 .seg{display:flex;gap:8px;flex-wrap:wrap}
-.seg button,.act{font:600 14px Inter;min-height:42px;padding:0 18px;border-radius:21px;border:0;cursor:pointer}
+.seg button,.act{font:590 14px var(--ui);min-height:40px;padding:0 16px;border-radius:12px;border:0;cursor:pointer}
 .rng{display:flex;flex-direction:column;gap:6px;min-width:170px}
 .rng label{display:flex;justify-content:space-between;font-weight:500;font-size:13px}
-.rng input{accent-color:#6cc8ff;width:100%}
+.rng input{accent-color:var(--accent);width:100%}
 button:focus-visible,input:focus-visible,.goo:focus-visible{outline:2px dashed currentColor;outline-offset:6px}
 </style>
 </head>
 <body>
 <header>
- <span class="brand" data-matter-text data-t=".2">Gel type</span>
+ <span style="display:flex;align-items:center;gap:10px"><canvas data-matter-mark aria-hidden="true" style="width:30px;height:30px"></canvas><span class="brand" data-matter-text data-t=".2">Gel type</span></span>
  <nav><a href="./kit.html">Matterism kit</a> &nbsp;·&nbsp; <a href="./editor.html">Material editor</a></nav>
 </header>
 <main>
@@ -45,7 +46,7 @@ button:focus-visible,input:focus-visible,.goo:focus-visible{outline:2px dashed c
   <div class="grp"><span class="lab">&nbsp;</span><div class="seg"><button class="act" id="shake" data-matter data-t=".75">Stir it</button><button class="act" id="room" data-matter data-t=".75">Lights on</button></div></div>
  </div>
 </main>
-<script src="./matterism.js" data-room="dark" data-material="glow" data-viscosity=".55" data-hue="neon"></script>
+<script src="./matterism.js" data-room="dark" data-material="glow" data-viscosity=".55" data-hue="clay"></script>
 <script>
 const L = window.Matterism, $ = (id) => document.getElementById(id), goo = $("goo");
 let dark = true, mat = "glow";
@@ -73,5 +74,6 @@ goo.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefau
 goo.addEventListener("input", () => { if (goo.textContent.length > 40) goo.textContent = goo.textContent.slice(0, 40); });
 pickMat("glow");
 </script>
+<script src="./mark.js" data-favicon></script>
 </body>
 </html>

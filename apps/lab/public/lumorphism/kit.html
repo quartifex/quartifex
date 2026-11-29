@@ -5,33 +5,34 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Matterism kit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;600;700&family=Inter:wght@400;450;500;590;600&display=swap" rel="stylesheet">
 <style>
+:root{--ui:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,"Segoe UI",system-ui,sans-serif;--serif:Lora,"Iowan Old Style",Georgia,serif;--accent:#d97757}
 *{box-sizing:border-box}
-body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:var(--matter-ink)}
+body{margin:0;font:16px/1.6 var(--ui);color:var(--matter-ink)}
 a{color:inherit}
 .wrap{max-width:1040px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
 header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:16px;flex-wrap:wrap}
 header nav{display:flex;gap:18px;flex-wrap:wrap}header nav a{text-decoration:none;font-weight:500;opacity:.75}
-.brand{font:800 18px Rubik}
-h1{font:800 clamp(46px,8vw,100px)/1 Rubik,sans-serif;letter-spacing:-.02em;margin:40px 0 16px;max-width:11ch}
-h2{font:800 clamp(28px,4vw,40px)/1.1 Rubik,sans-serif;margin:0 0 12px}
-h3{font:700 18px Rubik;margin:22px 0 6px}
+.brand{font:600 18px var(--serif)}
+h1{font:600 clamp(46px,8vw,100px)/1 var(--serif);letter-spacing:-.02em;margin:40px 0 16px;max-width:11ch}
+h2{font:600 clamp(28px,4vw,40px)/1.1 var(--serif);margin:0 0 12px}
+h3{font:600 18px var(--serif);margin:22px 0 6px}
 .lede{font-size:18px;max-width:58ch;opacity:.85;margin:0}
 section{padding:56px 0 8px}
 .go{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 0}
-.go a{font:600 15px Inter;min-height:48px;padding:0 24px;border-radius:24px;display:inline-flex;align-items:center;text-decoration:none}
+.go a{font:590 15px var(--ui);min-height:44px;padding:0 20px;border-radius:12px;display:inline-flex;align-items:center;text-decoration:none}
 pre{margin:14px 0 0;padding:18px 20px;border-radius:18px;background:rgba(12,15,20,.92);color:#dfe6ef;font:13px/1.65 ui-monospace,Menlo,monospace;overflow:auto}
 code{font:0.9em ui-monospace,Menlo,monospace}
 p code,td code,li code{background:rgba(127,140,160,.16);padding:1px 6px;border-radius:6px}
 .demo{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:22px 0 0}
-.demo button{font:600 15px Inter;min-height:48px;padding:0 24px;border-radius:24px;border:0;cursor:pointer}
+.demo button{font:590 15px var(--ui);min-height:44px;padding:0 20px;border-radius:12px;border:0;cursor:pointer}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin:26px 0 0}
-.tile{border-radius:28px;padding:24px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none}
-.tile b{font:800 24px Rubik}.tile span{opacity:.85;font-size:15px}
+.tile{border-radius:20px;padding:24px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none}
+.tile b{font:600 24px var(--serif)}.tile span{opacity:.85;font-size:15px}
 table{width:100%;border-collapse:collapse;margin:14px 0 0;font-size:14.5px}
 th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid rgba(127,140,160,.25);vertical-align:top}
-th{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+th{font:590 12px var(--ui);letter-spacing:.06em;text-transform:uppercase;opacity:.7}
 td:first-child{white-space:nowrap}
 .mats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .mats code{font-size:13px}
@@ -42,7 +43,7 @@ a:focus-visible,button:focus-visible{outline:2px dashed currentColor;outline-off
 <body>
 <div class="wrap">
  <header>
-  <span class="brand" data-matter-text data-t=".2">Matterism kit</span>
+  <span style="display:flex;align-items:center;gap:10px"><canvas data-matter-mark aria-hidden="true" style="width:30px;height:30px"></canvas><span class="brand" data-matter-text data-t=".2">Matterism kit</span></span>
   <nav><a href="./index.html">The design language</a><a href="./editor.html">Material editor</a><a href="./type.html">Gel type</a><a href="./living.html">Living UI</a></nav>
  </header>
 
@@ -83,7 +84,7 @@ a:focus-visible,button:focus-visible{outline:2px dashed currentColor;outline-off
     <tr><td><code>data-matter-text</code></td><td>Pour a heading's letters, as a smooth distance field, so the letters merge, glow and swell.</td></tr>
     <tr><td><code>data-matter-goo</code></td><td>With <code>data-matter-text</code>: the letters can be poked, smeared and left to drip.</td></tr>
     <tr><td><code>data-t</code></td><td>Charge, from 0 (all glow) to 1 (all ink). Hover, press and focus lower it, so the element lights up.</td></tr>
-    <tr><td><code>data-glow</code></td><td>Colour: <code>ice</code>, <code>neon</code>, <code>acid</code>, <code>rose</code>, <code>amber</code>, a hue in degrees, or <code>#hex</code>.</td></tr>
+    <tr><td><code>data-glow</code></td><td>Colour: <code>clay</code>, <code>ice</code>, <code>neon</code>, <code>acid</code>, <code>rose</code>, <code>amber</code>, a hue in degrees, or <code>#hex</code>.</td></tr>
     <tr><td><code>data-pig</code></td><td>Second pigment: <code>black</code>, <code>red</code>, <code>violet</code> or <code>clear</code>.</td></tr>
     <tr><td><code>data-state</code></td><td>0 gas, about .4 liquid, .65 gel, 1 solid.</td></tr>
     <tr><td><code>data-gain</code>, <code>data-dens</code>, <code>data-refr</code>, <code>data-metal</code>, <code>data-milk</code>, <code>data-rough</code>, <code>data-spec</code>, <code>data-tint</code></td><td>Override one dial of the material: glow, pigment density, refraction, metal, milk, roughness, specular, tint.</td></tr>
@@ -126,5 +127,6 @@ document.addEventListener("matterism:ready", (e) =&gt; { … });</pre>
 <script>
 document.getElementById("mats").innerHTML = Object.entries(Matterism.materials).map(([k, m]) => `<code title="${m.group}: ${m.name}">${k}</code>`).join("");
 </script>
+<script src="./mark.js" data-favicon></script>
 </body>
 </html>
