@@ -161,7 +161,7 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
 <canvas id="c" aria-hidden="true"></canvas>
 <header><div class="wrap">
  <div class="brand geltext" data-t=".2" data-glow="accent">Lumorphism</div>
- <nav><a href="#rules">Rules</a><a href="#components">Components</a><a href="#materials">Materials</a><a href="#play">Interactions</a><a href="#tokens">Tokens</a></nav>
+ <nav><a href="#rules">Rules</a><a href="#components">Components</a><a href="#materials">Materials</a><a href="#play">Interactions</a><a href="#tokens">Tokens</a><a href="#use">The kit</a></nav>
  <button class="gel switch" id="room" role="switch" aria-checked="false" aria-label="Lights off" data-t=".86" data-glow="accent"><span class="knob gel" data-t=".7" data-z="1" data-glow="accent"></span></button>
 </div></header>
 <main>
@@ -376,6 +376,17 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
  <div class="pigs" id="pigs"><span>Second pigment</span></div>
  <pre id="code"></pre>
  <button class="copy" id="copy">Copy tokens</button>
+</section>
+
+<section class="wrap" id="use">
+ <h2 class="geltext" data-t=".5" data-glow="accent">Carry it further.</h2>
+ <p class="lede">A single self-hosted script brings the material to any page. Three studies are built upon it.</p>
+ <div class="seg" style="gap:14px;margin-top:22px">
+  <a class="gel" href="./kit.html" data-t=".1" data-glow="accent">The kit</a>
+  <a class="gel" href="./editor.html" data-t=".7" data-glow="accent">Compose a material</a>
+  <a class="gel" href="./type.html" data-t=".7" data-glow="accent">Gel type</a>
+  <a class="gel" href="./living.html" data-t=".7" data-glow="accent">Living UI</a>
+ </div>
 </section>
 </main>
 <div class="gel" id="toast" data-t=".88" data-glow="accent" role="status"></div>
@@ -647,12 +658,21 @@ vec3 table(vec2 p){
   // each pour's own material sets its shadow: dense and metal ones block the light, clear ones
   // let it through and focus it into a bright band inside the shadow
   Mat s = field(p - vec2(4., -7.));
-  float sgas = 1. - smoothstep(.05, .3, s.f.x);
-  float dense = max(smoothstep(.04, .6, s.q.x), max(s.q.z, s.q.w * .8));
+  float sgas = 1. - smoothstep(.05, .3, s.f.x), ssol = smoothstep(.72, .92, s.f.x);
+  // how much light gets through the body: pigment and density tint it, milk and metal stop it
+  float opq = clamp(max(smoothstep(.06, .7, s.q.x), max(s.q.z, s.q.w)), 0., 1.);
+  vec3 tr = exp(-mix(sigA(s.glow), s.pig, s.t) * s.q.x * .9);
+  float inS = smoothstep(mix(10., 4., ssol), mix(-6., -3., ssol), s.d);
+  // a clear body bends the light away from its bevel: the rim of its shadow is dark, the middle
+  // passes light, coloured by whatever the body is tinted with
+  float core = smoothstep(-2., mix(-16., -10., ssol), s.d);
+  vec3 clearSh = mix(vec3(.66), vec3(.97), core) * mix(vec3(1.), tr, .85);
+  vec3 sh = mix(clearSh, vec3(.5), opq);
+  vec3 shade = mix(vec3(1.), sh, inS * uAmb);
   // a gas casts only a faint, wide shade and focuses no light
-  base *= 1. - mix(smoothstep(10., -6., s.d) * mix(.1, .45, dense), smoothstep(30., -60., s.d) * .12, sgas) * uAmb;
-  float caus = (1. - dense) * .55 * (1. - sgas);
-  if (caus > .01) base += smoothstep(-1., -6., s.d) * smoothstep(-24., -8., s.d) * caus * uAmb * mix(vec3(.9, .95, 1.), s.glow, .35);
+  base *= mix(shade, vec3(1. - smoothstep(30., -60., s.d) * .12 * uAmb), sgas);
+  float caus = (1. - opq) * (1. - sgas) * mix(.5, .7, ssol);
+  if (caus > .01) base += smoothstep(-1.5, -4., s.d) * smoothstep(-12., -6., s.d) * caus * uAmb * mix(vec3(.95, .97, 1.), tr * mix(vec3(1.), s.glow, .4), .7);
   vec3 halo = vec3(0.);
   for (int i = 0; i < MAXB; i++){
     if (i >= uCount) break;
@@ -716,8 +736,8 @@ vec3 gel(vec2 p, Mat m){
   float inside = smoothstep(0., E, -m.d);
   float rip = (1. - solid) * (1. - gas);
   // solids are cut, not poured: a narrower bevel, a thicker body and a gently domed face
-  float Eb = mix(E, min(E, 9.), solid);
-  float ca = solid * mix(6., 14., q.z), crown = ca * m.crown;
+  float Eb = mix(E, min(E, 9.), solid * (1. - q.z));
+  float ca = solid * 6. * (1. - q.z), crown = ca * m.crown;
   float raise = m.z * 4. * smoothstep(0., 3., -m.d);
   float hs = mix(1., 1.9, solid * (1. - q.w) * (1. - q.z));
   float h = lift(m.d, Eb) * hs + crown + raise + ripple(p) * inside * rip;
@@ -750,19 +770,28 @@ vec3 gel(vec2 p, Mat m){
   // meets the face, a crisp outer edge and a faint window reflection across the face
   float glassy = solid * (1. - smoothstep(.05, .4, q.x)) * (1. - q.w) * (1. - q.z);
   if (glassy > .01){
-    vec3 edgeTint = mix(vec3(1.), vec3(.74, .92, .88), bevel * .85 + .06);
-    float inner = exp(-pow((-m.d - Eb * 1.05) / 1.3, 2.));
-    float outer = exp(-pow((-m.d - .8) / .7, 2.));
-    float window = smoothstep(.55, .95, sin((p.x - p.y * .6) * .011 + 1.3)) * (1. - bevel);
-    vec3 g = col * edgeTint + vec3(.92, .96, 1.) * (inner * .55 + outer * .45) * mix(.35, 1., uAmb) + window * .07 * uAmb + envR(r, 0.) * .05;
+    // the face is a window: what lies under it shows through almost unchanged
+    vec3 face = under * vec3(.985, .995, .99);
+    // in the bevel light runs a long way through green-tinged glass and turns back inside it,
+    // so the edge reads darker and greener, and shows the room squeezed rather than the table
+    float bv = smoothstep(.02, .4, bevel);
+    float tir = smoothstep(.3, .7, bevel) * smoothstep(1., .75, bevel);
+    vec3 edge = under * mix(vec3(.9, .96, .94), vec3(.5, .64, .6), bv);
+    edge = mix(edge, horizon(r, .08) * mix(.18, .4, uAmb) * vec3(.8, .92, .88), tir * .5);
+    vec3 g = mix(face, edge, bv);
+    // highlights: the softboxes in the gloss, a bright line where bevel meets face, a crisp outer edge
+    float inner = exp(-pow((-m.d - Eb * 1.05) / 1.2, 2.));
+    float outer = exp(-pow((-m.d - .7) / .6, 2.));
+    float window = smoothstep(.6, .95, sin((p.x - p.y * .6) * .011 + 1.3)) * (1. - bevel);
+    g += envR(r, f.y) * F * .75 + vec3(.94, .97, 1.) * (inner * .45 + outer * .6) * mix(.3, 1., uAmb) + window * .05 * uAmb;
     col = mix(col, g, glassy);
   }
-  // metal is opaque: a liquid mirrors the studio ceiling, a solid a horizon across its domed face;
+  // metal is opaque: overhead it mirrors the studio dome;
   // at the steep rim it mirrors the surface around it
-  float graze = smoothstep(.15, .7, 1. - n.z) * (1. - solid * .6);
+  float graze = smoothstep(.15, .7, 1. - n.z);
   vec3 tint = mix(vec3(.84, .86, .9), m.glow * .7 + .3, .25 * f.w);
-  vec3 sky = mix(dome(r, f.y), horizon(r, f.y), solid);
-  vec3 mirror = mix(sky, table(p + n.xy * (14. + h * 2.)) * 1.1, graze) * tint * (1. - .3 * bevel * solid);
+  vec3 sky = dome(r, f.y);
+  vec3 mirror = mix(sky, table(p + n.xy * (14. + h * 2.)) * 1.1, graze) * tint;
   col = mix(col, mirror, q.z) + em * .6 * q.z;
   float rim = (1. - clamp(-m.d / E, 0., 1.)) * (1. - gas);
   col += (em * .5 * exp(-sg * .25) + emitOf(m.glow, 0.) * m.gain * m.rim * .35) * rim * rim;

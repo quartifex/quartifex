@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumorphism material editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--lum-ink);display:grid;grid-template-columns:340px 1fr;min-height:100vh}
+a{color:inherit}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 20px 40px;background:rgba(14,17,23,.86);color:#e9edf3;backdrop-filter:blur(14px);border-right:1px solid rgba(255,255,255,.08)}
+aside h1{font:800 20px/1.1 Rubik,sans-serif;margin:0 0 4px}
+aside .sub{color:#9aa5b4;margin:0 0 18px;font-size:13px}
+aside h2{font:600 11px/1 Inter;letter-spacing:.08em;text-transform:uppercase;color:#8d98a8;margin:22px 0 10px}
+.f{display:grid;grid-template-columns:1fr 46px;gap:2px 10px;align-items:center;margin:0 0 10px}
+.f label{font-weight:500;font-size:13px}
+.f output{font:500 12px ui-monospace,monospace;color:#9aa5b4;text-align:right}
+.f input[type=range]{grid-column:1/3;width:100%;accent-color:#6cc8ff;margin:2px 0 0}
+.f small{grid-column:1/3;color:#7f8a9a;font-size:11.5px}
+select,.btn{font:inherit;color:#e9edf3;background:#1d232d;border:1px solid #333c49;border-radius:10px;padding:8px 10px}
+select{width:100%}
+.btn{cursor:pointer}.btn:hover{background:#252d39}
+.btn:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6cc8ff;outline-offset:2px}
+.sw{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+.sw button{width:28px;height:28px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
+.sw button[aria-pressed=true]{border-color:#fff}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+main{padding:clamp(24px,4vw,56px);min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+.top p{max-width:52ch;color:var(--lum-ink);opacity:.75;margin:6px 0 0}
+.hl{font:800 clamp(48px,7vw,96px)/1 Rubik,sans-serif;letter-spacing:-.02em;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px;margin:44px 0}
+.cell{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.cell .k{font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;opacity:.6}
+.pbtn{font:600 15px Inter;min-height:50px;padding:0 28px;border-radius:25px;border:0;cursor:pointer}
+.chip{font:600 13px Inter;min-height:38px;padding:0 16px;border-radius:19px;border:0;cursor:pointer}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.card{width:100%;min-height:150px;border-radius:30px;padding:22px;display:flex;flex-direction:column;justify-content:flex-end}
+.card b{font:800 22px Rubik}
+.toggle{width:78px;height:42px;border-radius:21px;border:0;padding:0;cursor:pointer;display:block}
+.toggle .knob{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:15px;transition:left .35s cubic-bezier(.3,1.4,.5,1)}
+.toggle[aria-checked=true] .knob{left:42px}
+.slider{position:relative;width:100%;height:22px}
+.slider .track{position:absolute;inset:0;border-radius:11px}
+.slider .fill{position:absolute;left:0;top:3px;height:16px;border-radius:8px}
+.slider input{position:absolute;inset:-8px 0;width:100%;opacity:0;cursor:pointer}
+.field{width:100%;min-height:50px;border-radius:16px;padding:0 18px;font:500 15px Inter;border:0;outline:0}
+.avatar{width:72px;height:72px;border-radius:50%;display:grid;place-items:center;font:800 22px Rubik}
+.out{margin:10px 0 60px;max-width:900px}
+.tabs{display:flex;gap:6px;margin:0 0 8px}
+.tabs button{font:600 13px Inter;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,140,160,.35);background:rgba(255,255,255,.4);color:inherit;cursor:pointer}
+html.lum-dark .tabs button{background:rgba(255,255,255,.06)}
+.tabs button[aria-selected=true]{background:#14171d;color:#fff;border-color:#14171d}
+html.lum-dark .tabs button[aria-selected=true]{background:#e9edf3;color:#14171d}
+pre{margin:0;padding:18px;border-radius:16px;background:rgba(12,15,20,.9);color:#dfe6ef;font:12.5px/1.6 ui-monospace,Menlo,monospace;overflow:auto;max-height:360px;white-space:pre}
+.acts{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
+.acts .btn{background:#14171d;border-color:#14171d}
+.note{font-size:12.5px;opacity:.7;margin:6px 0 0}
+.back{font:500 13px Inter;opacity:.75;text-decoration:none}
+@media(max-width:860px){body{grid-template-columns:1fr}aside{position:relative;height:auto}}
+</style>
+</head>
+<body>
+<aside aria-label="Material dials">
+ <a class="back" href="./kit.html" style="color:#9aa5b4">&larr; Lumorphism kit</a>
+ <h1 style="margin-top:12px">Compose a material</h1>
+ <p class="sub">Shape a substance by hand, watch it settle on real components, and keep the recipe.</p>
+
+ <h2>Begin from</h2>
+ <select id="preset" aria-label="Start from a material"></select>
+
+ <h2>Body</h2>
+ <div id="body"></div>
+ <h2>Colour</h2>
+ <div class="f"><label for="hue">Hue</label><output id="o-hue"></output><input id="hue" type="range" min="0" max="360" step="1"></div>
+ <div class="sw" id="hues" aria-label="Hue presets"></div>
+ <div class="f"><label>Second pigment</label><output></output></div>
+ <div class="sw" id="pigs" aria-label="Second pigment"></div>
+ <h2>Finish and light</h2>
+ <div id="finish"></div>
+ <h2>Motion</h2>
+ <div id="motion"></div>
+ <h2>Room</h2>
+ <div class="row2">
+  <select id="room" aria-label="Room light"><option value="light">Lights on</option><option value="dark">Lights off</option></select>
+  <select id="surface" aria-label="Surface"><option>table</option><option>gradient</option><option>flow</option><option>depth</option><option>ripple</option></select>
+ </div>
+</aside>
+
+<main>
+ <div class="top">
+  <div>
+   <h1 class="hl" data-lum-text data-mat="custom" id="hl">Aa Material</h1>
+   <p id="desc">Every component below is poured from the material you compose.</p>
+  </div>
+ </div>
+
+ <div class="grid" id="preview">
+  <div class="cell"><span class="k">Button</span><button class="pbtn" data-lum data-mat="custom" data-v="t">Pour it</button></div>
+  <div class="cell"><span class="k">Chips</span><div class="chips"><button class="chip" data-lum data-mat="custom" data-v="t">Liquid</button><button class="chip" data-lum data-mat="custom" data-v="t2">Gel</button><button class="chip" data-lum data-mat="custom" data-v="t3">Solid</button></div></div>
+  <div class="cell"><span class="k">Switch</span><button class="toggle" role="switch" aria-checked="true" aria-label="Example switch" data-lum data-mat="custom" data-v="track"><span class="knob" data-lum data-mat="custom" data-v="knob" data-z="1"></span></button></div>
+  <div class="cell" style="grid-column:span 2;min-width:0"><span class="k">Card</span><div class="card" data-lum data-mat="custom" data-v="t2"><b>Card surface</b><span>Content sits on the material.</span></div></div>
+  <div class="cell"><span class="k">Slider</span><div class="slider"><span class="track" data-lum data-mat="custom" data-v="track"></span><span class="fill" id="sfill" data-lum data-mat="custom" data-v="knob" data-z="1" style="width:62%"></span><input id="srange" type="range" min="4" max="100" value="62" aria-label="Example slider"></div></div>
+  <div class="cell"><span class="k">Field</span><input class="field" data-lum data-mat="custom" data-v="t3" placeholder="Type here" aria-label="Example field"></div>
+  <div class="cell"><span class="k">Avatar</span><div class="avatar" data-lum data-mat="custom" data-v="t">NA</div></div>
+ </div>
+
+ <section class="out" aria-label="Export">
+  <h2 style="font:800 28px Rubik;margin:0 0 12px">Keep the recipe</h2>
+  <div class="tabs" role="tablist">
+   <button role="tab" aria-selected="true" data-tab="html">HTML</button>
+   <button role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+   <button role="tab" aria-selected="false" data-tab="css">CSS tokens</button>
+   <button role="tab" aria-selected="false" data-tab="json">JSON</button>
+  </div>
+  <pre id="code" tabindex="0"></pre>
+  <div class="acts"><button class="btn" id="copy">Copy</button><button class="btn" id="share">Copy a link to it</button><button class="btn" id="reset">Return to the original</button></div>
+  <p class="note" id="msg" role="status"></p>
+ </section>
+</main>
+
+<script src="./lumorphism.js" data-room="light" data-material="glow"></script>
+<script>
+const L = window.Lumorphism, $ = (id) => document.getElementById(id);
+const BODY = [
+  ["state", "State", 0, 1, 0.01, "Gas, liquid, gel or solid.", (v) => v < 0.2 ? "gas" : v < 0.5 ? "liquid" : v < 0.75 ? "gel" : v < 0.9 ? "soft" : "solid"],
+  ["gain", "Glow", 0, 1.6, 0.01, "Light it gives off; 0 is an unlit body."],
+  ["t", "Ink share", 0, 1, 0.01, "How much of the body is the second pigment."],
+  ["dens", "Pigment density", 0, 1, 0.01, "Low is clear, high is deep colour."],
+  ["milk", "Milk", 0, 1, 0.01, "Light scattering inside: opaque and soft."],
+  ["metal", "Metal", 0, 1, 0.01, "A mirror of the room above."],
+];
+const FINISH = [
+  ["refr", "Refraction", 0, 4, 0.05, "How strongly it bends what lies under it."],
+  ["rough", "Roughness", 0, 1, 0.01, "Blurs highlights and reflections."],
+  ["spec", "Specular", 0, 1.6, 0.01, "Strength of the gloss."],
+  ["tint", "Tint", 0, 1, 0.01, "How much colour a milky body takes from the hue."],
+  ["rim", "Edge glow", 0, 1.5, 0.01, "Extra light along the rim."],
+  ["reach", "Spill reach", 0.3, 2.5, 0.01, "How far its glow falls on neighbours."],
+];
+const MOTION = [
+  ["visc", "Viscosity", 0, 1, 0.01, "Water snaps, tar oozes."],
+  ["bounce", "Bounce", -0.01, 1, 0.01, "Overshoot on release; far left is automatic.", (v) => v < 0 ? "auto" : v.toFixed(2)],
+  ["over", "Overflow", 0, 20, 0.5, "How far it swells on touch, in px.", (v) => v + "px"],
+];
+const HUES = { ice: 222, neon: 197, acid: 100, rose: 335, amber: 30 };
+const PIG = ["black", "red", "violet", "clear"], PIGC = ["#08090c", "#7a0d22", "#3c1a8a", "#cfd8e0"];
+const M = L.materials;
+let st = {};
+
+function fromPreset(name) {
+  const m = M[name];
+  st = { preset: name, state: m.state, gain: m.gain, t: m.gain > 0.05 ? 0.12 : m.milk > 0.5 ? 0.2 : 0.35, dens: m.dens, milk: m.milk, metal: m.metal, refr: m.refr, rough: m.rough, spec: m.spec, tint: m.tint,
+    rim: 0, reach: 1, hue: 197, pig: 0, visc: 0.7, bounce: -0.01, over: 7, room: st.room || "light", surface: st.surface || "table" };
+}
+function field(host, [k, label, min, max, step, help, fmt]) {
+  host.insertAdjacentHTML("beforeend", `<div class="f"><label for="d-${k}">${label}</label><output id="o-${k}"></output><input id="d-${k}" type="range" min="${min}" max="${max}" step="${step}"><small>${help}</small></div>`);
+  const inp = $("d-" + k), out = $("o-" + k), show = (v) => { out.value = fmt ? fmt(+v) : (+v).toFixed(2); };
+  inp.addEventListener("input", () => { st[k] = +inp.value; show(inp.value); apply(); });
+  return { k, set: () => { inp.value = st[k]; show(st[k]); } };
+}
+const fields = [...BODY.map((f) => field($("body"), f)), ...FINISH.map((f) => field($("finish"), f)), ...MOTION.map((f) => field($("motion"), f))];
+$("preset").innerHTML = Object.entries(M).map(([k, m]) => `<option value="${k}">${m.group}: ${m.name}</option>`).join("");
+$("hues").innerHTML = Object.entries(HUES).map(([n, h]) => `<button style="background:hsl(${h} 90% 58%)" data-h="${h}" aria-label="${n}" title="${n}"></button>`).join("");
+$("pigs").innerHTML = PIG.map((n, i) => `<button style="background:${PIGC[i]}" data-p="${i}" aria-label="${n}" title="${n}"></button>`).join("");
+
+function sync() {
+  for (const f of fields) f.set();
+  $("preset").value = st.preset; $("hue").value = st.hue; $("o-hue").value = st.hue + "°";
+  for (const b of $("hues").children) b.setAttribute("aria-pressed", +b.dataset.h === st.hue);
+  for (const b of $("pigs").children) b.setAttribute("aria-pressed", +b.dataset.p === st.pig);
+  $("room").value = st.room; $("surface").value = st.surface;
+}
+const r2 = (v) => Math.round(v * 100) / 100;
+function dialsOut() { return { state: r2(st.state), gain: r2(st.gain), dens: r2(st.dens), milk: r2(st.milk), metal: r2(st.metal), refr: r2(st.refr), rough: r2(st.rough), spec: r2(st.spec), tint: r2(st.tint) }; }
+function apply() {
+  L.material("custom", dialsOut());
+  L.set({ viscosity: st.visc, bounce: st.bounce < 0 ? "auto" : st.bounce, overflow: st.over, room: st.room, surface: st.surface });
+  // each part takes the ink share, with knobs and fills a little brighter than their tracks, as live parts are
+  const parts = { t: st.t, t2: Math.min(1, st.t + 0.12), t3: Math.min(1, st.t + 0.25), track: Math.min(1, st.t + 0.45), knob: Math.max(0, st.t - 0.2) };
+  for (const el of document.querySelectorAll("[data-mat=custom]")) {
+    const v = el.dataset.v;
+    el.dataset.t = (v ? parts[v] : st.t).toFixed(2);
+    el.dataset.glow = String(st.hue); el.dataset.pig = PIG[st.pig];
+    el.dataset.rim = st.rim; el.dataset.reach = st.reach;
+  }
+  $("hl").dataset.t = Math.min(1, st.t + 0.1).toFixed(2);
+  $("desc").textContent = `Begun from ${M[st.preset].name.toLowerCase()}, held as a ${BODY[0][6](st.state)}. Every component below is poured from it.`;
+  code(); share(true);
+}
+
+/* ---------- export ---------- */
+let tab = "html";
+function attrs() {
+  const d = dialsOut(), base = M[st.preset], a = [`data-lum="${st.preset}"`, `data-t="${r2(st.t)}"`, `data-glow="${st.hue}"`];
+  if (st.pig) a.push(`data-pig="${PIG[st.pig]}"`);
+  for (const k in d) if (Math.abs(d[k] - base[k]) > 0.005) a.push(`data-${k}="${d[k]}"`);
+  if (st.rim) a.push(`data-rim="${r2(st.rim)}"`);
+  if (Math.abs(st.reach - 1) > 0.005) a.push(`data-reach="${r2(st.reach)}"`);
+  return a;
+}
+function code() {
+  const d = dialsOut(), name = "my-material";
+  const txt = {
+    html: `<!-- once per page -->\n<script src="lumorphism.js" data-room="${st.room}" data-surface="${st.surface}" data-viscosity="${r2(st.visc)}"${st.bounce >= 0 ? ` data-bounce="${r2(st.bounce)}"` : ""} data-overflow="${st.over}"></` + `script>\n\n<!-- any element -->\n<button ${attrs().join(" ")}>Pour it</button>\n<h1 data-lum-text ${attrs().slice(1).join(" ")}>Headline</h1>`,
+    js: `Lumorphism.material("${name}", ${JSON.stringify(d, null, 2)});\nLumorphism.set({ viscosity: ${r2(st.visc)}, bounce: ${st.bounce < 0 ? '"auto"' : r2(st.bounce)}, overflow: ${st.over}, room: "${st.room}", surface: "${st.surface}" });\n\n// then: <button data-lum="${name}" data-t="${r2(st.t)}" data-glow="${st.hue}">Pour it</button>`,
+    css: `/* Lumorphism material tokens: ${name} */\n:root {\n${Object.entries({ ...d, "ink-share": r2(st.t), hue: st.hue, pigment: PIG[st.pig], "edge-glow": r2(st.rim), "spill-reach": r2(st.reach), viscosity: r2(st.visc), bounce: st.bounce < 0 ? "auto" : r2(st.bounce), overflow: st.over + "px" }).map(([k, v]) => `  --lum-${k}: ${v};`).join("\n")}\n}`,
+    json: JSON.stringify({ name, from: st.preset, dials: d, inkShare: r2(st.t), hue: st.hue, pigment: PIG[st.pig], edgeGlow: r2(st.rim), spillReach: r2(st.reach), page: { viscosity: r2(st.visc), bounce: st.bounce < 0 ? "auto" : r2(st.bounce), overflow: st.over, room: st.room, surface: st.surface } }, null, 2),
+  };
+  $("code").textContent = txt[tab];
+}
+for (const b of document.querySelectorAll("[data-tab]")) b.onclick = () => { tab = b.dataset.tab; for (const x of document.querySelectorAll("[data-tab]")) x.setAttribute("aria-selected", x === b); code(); };
+
+// the link carries every dial, packed into a short code after #
+const KEYS = ["state", "gain", "t", "dens", "milk", "metal", "refr", "rough", "spec", "tint", "rim", "reach", "visc", "bounce", "over", "hue", "pig"];
+function pack() {
+  const nums = KEYS.map((k) => Math.round(st[k] * 100));
+  const bytes = new Uint8Array(new Int16Array(nums).buffer);
+  const presetI = Object.keys(M).indexOf(st.preset), flags = (st.room === "dark" ? 1 : 0) | (["table", "gradient", "flow", "depth", "ripple"].indexOf(st.surface) << 1);
+  const all = new Uint8Array([1, presetI, flags, ...bytes]);
+  return "m" + btoa(String.fromCharCode(...all)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function unpack(h) {
+  try {
+    if (!h.startsWith("m")) return false;
+    const b = atob(h.slice(1).replace(/-/g, "+").replace(/_/g, "/")), u = Uint8Array.from(b, (c) => c.charCodeAt(0));
+    if (u[0] !== 1) return false;
+    const nums = new Int16Array(u.slice(3).buffer);
+    fromPreset(Object.keys(M)[u[1]] || "glow");
+    KEYS.forEach((k, i) => { st[k] = nums[i] / 100; });
+    st.room = u[2] & 1 ? "dark" : "light"; st.surface = ["table", "gradient", "flow", "depth", "ripple"][u[2] >> 1] || "table";
+    return true;
+  } catch { return false; }
+}
+let shareT = 0;
+function share(quiet) { clearTimeout(shareT); shareT = setTimeout(() => { try { history.replaceState(null, "", "#" + pack()); } catch {} }, quiet ? 250 : 0); }
+async function copy(text, what) {
+  try { await navigator.clipboard.writeText(text); $("msg").textContent = what + " copied."; }
+  catch { $("msg").textContent = "Copying was blocked here; select the text and copy it instead."; }
+}
+$("copy").onclick = () => copy($("code").textContent, "Code");
+$("share").onclick = () => { share(); copy(location.href.split("#")[0] + "#" + pack(), "Share link"); };
+$("reset").onclick = () => { fromPreset(st.preset); sync(); apply(); };
+
+/* ---------- controls ---------- */
+$("preset").onchange = () => { fromPreset($("preset").value); sync(); apply(); };
+$("hue").oninput = () => { st.hue = +$("hue").value; sync(); apply(); };
+$("hues").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.hue = +b.dataset.h; sync(); apply(); } };
+$("pigs").onclick = (e) => { const b = e.target.closest("button"); if (b) { st.pig = +b.dataset.p; sync(); apply(); } };
+$("room").onchange = () => { st.room = $("room").value; apply(); };
+$("surface").onchange = () => { st.surface = $("surface").value; apply(); };
+for (const t of document.querySelectorAll("[role=switch]")) t.onclick = () => t.setAttribute("aria-checked", t.getAttribute("aria-checked") !== "true");
+$("srange").oninput = () => { $("sfill").style.width = $("srange").value + "%"; };
+
+if (!unpack(location.hash.slice(1))) fromPreset("glass");
+sync(); apply();
+</script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Living UI · Lumorphism</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--lum-ink)}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:16px;flex-wrap:wrap}
+header nav a{text-decoration:none;font-weight:500;opacity:.75}
+.brand{font:800 18px Rubik}
+h1{font:800 clamp(46px,8vw,104px)/1 Rubik,sans-serif;letter-spacing:-.02em;margin:34px 0 12px}
+.lede{max-width:60ch;opacity:.82;margin:0}
+.src{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:26px 0 0}
+.src button,.src select,.pre button{font:600 14px Inter;min-height:42px;padding:0 18px;border-radius:21px;border:0;cursor:pointer;color:inherit}
+.src select{background:rgba(127,140,160,.16);padding-right:30px;appearance:auto}
+.status{font-size:13px;opacity:.75;margin:10px 0 0;min-height:1.5em}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:26px;margin:40px 0}
+.card{border-radius:30px;padding:24px 24px 22px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between}
+.card .k{font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;opacity:.7}
+.card .v{font:800 46px/1 Rubik}
+.card .d{font-size:14px;opacity:.85}
+.meter{display:flex;align-items:center;gap:10px;margin-top:6px}
+.meter b{font:600 12px Inter;min-width:56px}
+.meter .t{position:relative;flex:1;height:14px}
+.meter .t span{position:absolute;inset:0;border-radius:7px}
+.meter .t i{position:absolute;left:0;top:2px;height:10px;border-radius:5px;transition:width .6s}
+section h2{font:800 28px Rubik;margin:0 0 6px}
+.sim{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px 30px;margin:18px 0 10px}
+.rng{display:flex;flex-direction:column;gap:6px}
+.rng label{display:flex;justify-content:space-between;font-weight:600;font-size:13px}
+.rng input{accent-color:#6cc8ff;width:100%}
+.rng small{opacity:.7;font-size:12px}
+.pre{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 70px}
+fieldset{border:0;padding:0;margin:0}
+fieldset[disabled]{opacity:.45}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px dashed currentColor;outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header><span class="brand" data-lum-text data-t=".2">Living UI</span><nav><a href="./kit.html">Lumorphism kit</a></nav></header>
+
+ <h1 data-lum-text data-t=".35" id="title">Delhi, as it is.</h1>
+ <p class="lede">A page that keeps the weather. Rain falls across it and ripples every surface; heavy air dims it to haze; low sun warms it; and at night the lights go out.</p>
+ <div class="src">
+  <button id="live" data-lum data-t=".1" aria-pressed="true">The real sky</button>
+  <button id="simb" data-lum data-t=".75" aria-pressed="false">Simulate</button>
+  <select id="city" aria-label="City"></select>
+ </div>
+ <p class="status" id="status" role="status"></p>
+
+ <div class="cards">
+  <div class="card" data-lum="milk" data-t=".2" id="c-wx"><span class="k">Weather</span><span class="v" id="v-temp">–</span><span class="d" id="v-wx">–</span>
+   <div class="meter"><b>Rain</b><span class="t"><span data-lum data-t=".8"></span><i id="m-rain" data-lum data-t=".05" data-z="1" style="width:4%"></i></span></div></div>
+  <div class="card" data-lum="milk" data-t=".2" id="c-air"><span class="k">Air</span><span class="v" id="v-aqi">–</span><span class="d" id="v-air">–</span>
+   <div class="meter"><b>Haze</b><span class="t"><span data-lum data-t=".8"></span><i id="m-haze" data-lum data-t=".05" data-z="1" data-glow="amber" style="width:4%"></i></span></div></div>
+  <div class="card" data-lum="milk" data-t=".2" id="c-sun"><span class="k">Sun</span><span class="v" id="v-sun">–</span><span class="d" id="v-sund">–</span>
+   <div class="meter"><b>Warmth</b><span class="t"><span data-lum data-t=".8"></span><i id="m-warm" data-lum data-t=".05" data-z="1" data-glow="amber" style="width:4%"></i></span></div></div>
+ </div>
+
+ <section aria-labelledby="simh">
+  <h2 id="simh">Set the sky</h2>
+  <p class="lede">Choose Simulate to compose the weather yourself.</p>
+  <fieldset id="simf" disabled>
+   <div class="sim">
+    <div class="rng"><label for="s-rain">Rain <output id="o-rain">0 mm/h</output></label><input id="s-rain" type="range" min="0" max="12" step="0.5" value="0"><small>Each drop lands on the page and on every surface.</small></div>
+    <div class="rng"><label for="s-aqi">Air quality index <output id="o-aqi">80</output></label><input id="s-aqi" type="range" min="0" max="500" step="5" value="80"><small>Past 100 the air begins to haze.</small></div>
+    <div class="rng"><label for="s-hour">Time of day <output id="o-hour">12:00</output></label><input id="s-hour" type="range" min="0" max="23.75" step="0.25" value="12"><small>Warm at sunrise and sunset; dark through the night.</small></div>
+   </div>
+   <div class="pre">
+    <button data-lum data-t=".75" data-p="monsoon">Monsoon evening</button>
+    <button data-lum data-t=".75" data-p="smog">Smog morning</button>
+    <button data-lum data-t=".75" data-p="clear">Clear noon</button>
+    <button data-lum data-t=".75" data-p="night">Night</button>
+   </div>
+  </fieldset>
+ </section>
+</div>
+
+<script src="./lumorphism.js" data-room="light" data-material="glow" data-viscosity=".6"></script>
+<script>
+const L = window.Lumorphism, $ = (id) => document.getElementById(id);
+const CITIES = {
+  delhi: ["Delhi", 28.61, 77.21, "Asia/Kolkata"], mumbai: ["Mumbai", 19.08, 72.88, "Asia/Kolkata"], bengaluru: ["Bengaluru", 12.97, 77.59, "Asia/Kolkata"],
+  london: ["London", 51.51, -0.13, "Europe/London"], nyc: ["New York", 40.71, -74.01, "America/New_York"],
+};
+$("city").innerHTML = Object.entries(CITIES).map(([k, c]) => `<option value="${k}">${c[0]}</option>`).join("");
+const WX = { 0: "Clear sky", 1: "Mainly clear", 2: "Partly cloudy", 3: "Overcast", 45: "Fog", 48: "Rime fog", 51: "Light drizzle", 53: "Drizzle", 55: "Heavy drizzle",
+  61: "Light rain", 63: "Rain", 65: "Heavy rain", 66: "Freezing rain", 67: "Freezing rain", 71: "Light snow", 73: "Snow", 75: "Heavy snow", 80: "Rain showers", 81: "Rain showers", 82: "Violent showers", 95: "Thunderstorm", 96: "Thunderstorm, hail", 99: "Thunderstorm, hail" };
+const aqiWord = (a) => a <= 50 ? "Good" : a <= 100 ? "Moderate" : a <= 150 ? "Unhealthy for some" : a <= 200 ? "Unhealthy" : a <= 300 ? "Very unhealthy" : "Hazardous";
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const fmt = (h) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+let mode = "live", timer = 0;
+
+// the weather becomes the material: rain wets it, bad air hazes it, low sun warms it, night darkens it
+function applyWeather({ rain, aqi, hour, sunrise, sunset, temp, code, live }) {
+  const wet = rain > 0.05 ? clamp(0.35 + rain / 6, 0, 1) : (code >= 51 && code <= 99 && code !== 71 && code !== 73 && code !== 75 ? 0.35 : 0);
+  const haze = clamp((aqi - 70) / 260, 0, 1);
+  const toRise = hour - sunrise, toSet = hour - sunset;
+  const golden = Math.max(0, 1 - Math.abs(toRise - 0.3) / 1.2, 1 - Math.abs(toSet + 0.3) / 1.2);
+  const day = clamp(Math.min(hour - (sunrise - 0.6), (sunset + 0.6) - hour) / 1.2, 0, 1);
+  L.set({ wet, haze, warm: golden, room: day });
+  $("m-rain").style.width = Math.max(4, wet * 100) + "%";
+  $("m-haze").style.width = Math.max(4, haze * 100) + "%";
+  $("m-warm").style.width = Math.max(4, golden * 100) + "%";
+  $("v-temp").textContent = temp == null ? "–" : Math.round(temp) + "°";
+  $("v-wx").textContent = `${WX[code] ?? "Weather"}${rain > 0.05 ? `, ${rain.toFixed(1)} mm/h` : ""}`;
+  $("v-aqi").textContent = Math.round(aqi);
+  $("v-air").textContent = `${aqiWord(aqi)} (US AQI)`;
+  $("v-sun").textContent = fmt(hour);
+  $("v-sund").textContent = day < 0.05 ? `Night. Sunrise ${fmt(sunrise)}` : golden > 0.3 ? (hour < 12 ? "Sunrise light" : "Sunset light") : `Up ${fmt(sunrise)}, down ${fmt(sunset)}`;
+  // the cards follow the light: lit milk by day, glowing glass at night
+  for (const c of document.querySelectorAll(".card")) { c.dataset.lum = day < 0.4 ? "glow" : "milk"; c.dataset.t = day < 0.4 ? ".55" : ".2"; }
+}
+
+async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); }
+const hourOf = (iso) => { const t = iso.split("T")[1].split(":"); return +t[0] + +t[1] / 60; };
+async function live() {
+  const [name, lat, lon, tz] = CITIES[$("city").value];
+  $("title").textContent = `${name}, as it is.`;
+  $("status").textContent = `Reading the weather in ${name}…`;
+  try {
+    const q = `latitude=${lat}&longitude=${lon}&timezone=${encodeURIComponent(tz)}`;
+    const [w, a] = await Promise.all([
+      getJSON(`https://api.open-meteo.com/v1/forecast?${q}&current=temperature_2m,precipitation,rain,weather_code,is_day&daily=sunrise,sunset&forecast_days=1`),
+      getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?${q}&current=us_aqi,pm2_5`),
+    ]);
+    if (mode !== "live") return;
+    const c = w.current;
+    applyWeather({ rain: c.rain ?? c.precipitation ?? 0, code: c.weather_code, temp: c.temperature_2m, aqi: a.current.us_aqi ?? 50,
+      hour: hourOf(c.time), sunrise: hourOf(w.daily.sunrise[0]), sunset: hourOf(w.daily.sunset[0]), live: true });
+    $("status").textContent = `Live from Open-Meteo, ${name} local time ${c.time.split("T")[1]}. Updates every ten minutes.`;
+  } catch (e) {
+    $("status").textContent = "Couldn't reach the weather service from here, so the simulator is on.";
+    setMode("sim");
+  }
+}
+function sim() {
+  const rain = +$("s-rain").value, aqi = +$("s-aqi").value, hour = +$("s-hour").value;
+  $("o-rain").value = rain + " mm/h"; $("o-aqi").value = aqi; $("o-hour").value = fmt(hour);
+  $("title").textContent = "Any sky you like.";
+  applyWeather({ rain, aqi, hour, sunrise: 6.6, sunset: 17.7, temp: 18 + 12 * Math.sin((hour - 9) / 24 * Math.PI * 2) * 0.5 + 10, code: rain > 0 ? (rain > 6 ? 65 : 61) : aqi > 200 ? 45 : 1 });
+}
+function setMode(m) {
+  mode = m;
+  $("live").setAttribute("aria-pressed", m === "live"); $("simb").setAttribute("aria-pressed", m === "sim");
+  $("live").dataset.t = m === "live" ? ".1" : ".75"; $("simb").dataset.t = m === "sim" ? ".1" : ".75";
+  $("simf").disabled = m !== "sim"; $("city").disabled = m !== "live";
+  clearInterval(timer);
+  if (m === "live") { live(); timer = setInterval(live, 600000); } else { if (!$("status").textContent.startsWith("Couldn't")) $("status").textContent = "Simulator on."; sim(); }
+}
+$("live").onclick = () => setMode("live");
+$("simb").onclick = () => { $("status").textContent = ""; setMode("sim"); };
+$("city").onchange = live;
+for (const id of ["s-rain", "s-aqi", "s-hour"]) $(id).oninput = sim;
+const PRESETS = { monsoon: [8, 60, 18.1], smog: [0, 420, 8.2], clear: [0, 40, 12.5], night: [0, 160, 22.5] };
+document.querySelector(".pre").onclick = (e) => { const b = e.target.closest("[data-p]"); if (!b) return; const [r, a, h] = PRESETS[b.dataset.p]; $("s-rain").value = r; $("s-aqi").value = a; $("s-hour").value = h; sim(); };
+setMode("live");
+</script>
+</body>
+</html>

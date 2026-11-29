@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumorphism kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.6 Inter,system-ui,sans-serif;color:var(--lum-ink)}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:16px;flex-wrap:wrap}
+header nav{display:flex;gap:18px;flex-wrap:wrap}header nav a{text-decoration:none;font-weight:500;opacity:.75}
+.brand{font:800 18px Rubik}
+h1{font:800 clamp(46px,8vw,100px)/1 Rubik,sans-serif;letter-spacing:-.02em;margin:40px 0 16px;max-width:11ch}
+h2{font:800 clamp(28px,4vw,40px)/1.1 Rubik,sans-serif;margin:0 0 12px}
+h3{font:700 18px Rubik;margin:22px 0 6px}
+.lede{font-size:18px;max-width:58ch;opacity:.85;margin:0}
+section{padding:56px 0 8px}
+.go{display:flex;gap:12px;flex-wrap:wrap;margin:30px 0 0}
+.go a{font:600 15px Inter;min-height:48px;padding:0 24px;border-radius:24px;display:inline-flex;align-items:center;text-decoration:none}
+pre{margin:14px 0 0;padding:18px 20px;border-radius:18px;background:rgba(12,15,20,.92);color:#dfe6ef;font:13px/1.65 ui-monospace,Menlo,monospace;overflow:auto}
+code{font:0.9em ui-monospace,Menlo,monospace}
+p code,td code,li code{background:rgba(127,140,160,.16);padding:1px 6px;border-radius:6px}
+.demo{display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin:22px 0 0}
+.demo button{font:600 15px Inter;min-height:48px;padding:0 24px;border-radius:24px;border:0;cursor:pointer}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:24px;margin:26px 0 0}
+.tile{border-radius:28px;padding:24px;min-height:190px;display:flex;flex-direction:column;justify-content:space-between;text-decoration:none}
+.tile b{font:800 24px Rubik}.tile span{opacity:.85;font-size:15px}
+table{width:100%;border-collapse:collapse;margin:14px 0 0;font-size:14.5px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid rgba(127,140,160,.25);vertical-align:top}
+th{font:600 12px Inter;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+td:first-child{white-space:nowrap}
+.mats{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.mats code{font-size:13px}
+footer{padding:60px 0 80px;opacity:.7;font-size:14px}
+a:focus-visible,button:focus-visible{outline:2px dashed currentColor;outline-offset:4px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <header>
+  <span class="brand" data-lum-text data-t=".2">Lumorphism kit</span>
+  <nav><a href="./index.html">The design language</a><a href="./editor.html">Material editor</a><a href="./type.html">Gel type</a><a href="./living.html">Living UI</a></nav>
+ </header>
+
+ <h1 data-lum-text data-t=".32">Light, poured into any page.</h1>
+ <p class="lede">A single file turns buttons, cards and headings into poured material: glowing gel, clear water, glass, chrome, drifting smoke. No build step, no framework, served from your own domain.</p>
+ <div class="go">
+  <a href="./lumorphism.js" download data-lum data-t=".1">Take the file</a>
+  <a href="./editor.html" data-lum data-t=".75">Compose a material</a>
+ </div>
+
+ <section>
+  <h2>Begin with one line</h2>
+  <p>Place the script at the close of the page, then mark what should be poured: <code>data-lum</code> for surfaces, <code>data-lum-text</code> for headings.</p>
+<pre>&lt;script src="/lumorphism.js" data-material="glow" data-room="light" data-surface="table"&gt;&lt;/script&gt;
+
+&lt;button data-lum&gt;Glow button&lt;/button&gt;
+&lt;button data-lum="glass"&gt;Glass&lt;/button&gt;
+&lt;div class="card" data-lum="syrup" data-glow="amber" data-pig="red" data-t=".3"&gt;…&lt;/div&gt;
+&lt;h1 data-lum-text&gt;Poured from light&lt;/h1&gt;
+&lt;h1 data-lum-text data-lum-goo&gt;Poke me, I drip&lt;/h1&gt;</pre>
+  <div class="demo" aria-label="Live examples">
+   <button data-lum data-t=".1">Glow button</button>
+   <button data-lum="glass">Glass</button>
+   <button data-lum="chrome" data-t=".5">Chrome</button>
+   <button data-lum="milk" data-glow="rose" data-t=".25">Milk</button>
+   <button data-lum="syrup" data-glow="amber" data-pig="red" data-t=".35">Syrup</button>
+   <button data-lum="smoke" data-t=".3">Smoke</button>
+  </div>
+  <p style="margin-top:18px">Everything is drawn on a single canvas beneath the page, so each element stays honest HTML: text, focus, keyboard and screen readers behave as they always have. The material follows the page as it scrolls, resizes and changes. Where WebGL2 is absent it settles into quiet CSS, and it honours reduced motion.</p>
+ </section>
+
+ <section>
+  <h2>The vocabulary</h2>
+  <table>
+   <thead><tr><th>Attribute</th><th>What it does</th></tr></thead>
+   <tbody>
+    <tr><td><code>data-lum="glass"</code></td><td>Pour the element. The value is a material name; leave it empty to use the page's material.</td></tr>
+    <tr><td><code>data-lum-text</code></td><td>Pour a heading's letters, as a smooth distance field, so the letters merge, glow and swell.</td></tr>
+    <tr><td><code>data-lum-goo</code></td><td>With <code>data-lum-text</code>: the letters can be poked, smeared and left to drip.</td></tr>
+    <tr><td><code>data-t</code></td><td>Charge, from 0 (all glow) to 1 (all ink). Hover, press and focus lower it, so the element lights up.</td></tr>
+    <tr><td><code>data-glow</code></td><td>Colour: <code>ice</code>, <code>neon</code>, <code>acid</code>, <code>rose</code>, <code>amber</code>, a hue in degrees, or <code>#hex</code>.</td></tr>
+    <tr><td><code>data-pig</code></td><td>Second pigment: <code>black</code>, <code>red</code>, <code>violet</code> or <code>clear</code>.</td></tr>
+    <tr><td><code>data-state</code></td><td>0 gas, about .4 liquid, .65 gel, 1 solid.</td></tr>
+    <tr><td><code>data-gain</code>, <code>data-dens</code>, <code>data-refr</code>, <code>data-metal</code>, <code>data-milk</code>, <code>data-rough</code>, <code>data-spec</code>, <code>data-tint</code></td><td>Override one dial of the material: glow, pigment density, refraction, metal, milk, roughness, specular, tint.</td></tr>
+    <tr><td><code>data-rim</code>, <code>data-reach</code>, <code>data-e</code></td><td>Edge glow, how far its light spills onto neighbours, and edge thickness in px.</td></tr>
+    <tr><td><code>data-overflow</code>, <code>data-bounce</code></td><td>How far this element swells on touch, and its overshoot from 0 to 1.</td></tr>
+    <tr><td><code>data-z</code></td><td>Layer. A knob with <code>data-z="1"</code> sits on its track instead of melting into it.</td></tr>
+   </tbody>
+  </table>
+  <h3>Materials</h3>
+  <div class="mats" id="mats"></div>
+  <h3>On the script itself</h3>
+  <p><code>data-material</code>, <code>data-room</code> (<code>light</code> or <code>dark</code>), <code>data-surface</code> (<code>table</code>, <code>gradient</code>, <code>flow</code>, <code>depth</code>, <code>ripple</code>), <code>data-hue</code>, <code>data-viscosity</code>, <code>data-glow</code>, <code>data-overflow</code>, <code>data-bounce</code>, <code>data-haze</code>, <code>data-warm</code>, <code>data-wet</code>.</p>
+ </section>
+
+ <section>
+  <h2>In conversation with it</h2>
+<pre>Lumorphism.set("room", "dark");                    // or a number from 0 to 1
+Lumorphism.set({ viscosity: .4, surface: "flow", hue: 330 });
+Lumorphism.set({ wet: .6, haze: .3, warm: .8 });   // rain, bad air, low sun
+Lumorphism.material("frost", { dens: .1, refr: 2, state: 1, rough: .4, spec: 1 });
+Lumorphism.ripple(x, y);                            // a ripple at a point on screen
+Lumorphism.poke(x, y);                              // dent and wet gel type at a point
+Lumorphism.flare(element);                          // a brief flash of light
+Lumorphism.onFrame((dt, time) =&gt; { … });             // run code every frame
+document.addEventListener("lumorphism:ready", (e) =&gt; { … });</pre>
+ </section>
+
+ <section>
+  <h2>Three studies</h2>
+  <div class="tiles">
+   <a class="tile" href="./editor.html" data-lum="glass"><b>Material editor</b><span>Shape a substance by hand, watch it settle on real components, and keep the recipe.</span></a>
+   <a class="tile" href="./type.html" data-lum data-t=".55"><b>Gel type</b><span>Letters that give under a touch, run in slow drips, and gather themselves back into form.</span></a>
+   <a class="tile" href="./living.html" data-lum="milk" data-t=".2"><b>Living UI</b><span>A page that keeps the weather: rain across its surface, haze when the air is heavy, warmth at dusk.</span></a>
+  </div>
+ </section>
+
+ <footer>Lumorphism, a Quartifex Lab concept. Host the file yourself; it is not on npm.</footer>
+</div>
+<script src="./lumorphism.js" data-room="light" data-material="glow"></script>
+<script>
+document.getElementById("mats").innerHTML = Object.entries(Lumorphism.materials).map(([k, m]) => `<code title="${m.group}: ${m.name}">${k}</code>`).join("");
+</script>
+</body>
+</html>

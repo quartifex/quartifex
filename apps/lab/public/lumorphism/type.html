@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gel type · Lumorphism</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--lum-ink);display:flex;flex-direction:column}
+a{color:inherit}
+header{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,48px);gap:16px;flex-wrap:wrap}
+header a{text-decoration:none;font-weight:500;opacity:.75}
+.brand{font:800 18px Rubik}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 clamp(20px,5vw,72px) 40px}
+.goo{font:900 clamp(64px,13vw,190px)/.95 Rubik,sans-serif;letter-spacing:-.03em;margin:0;outline:0;max-width:12ch;overflow-wrap:break-word}
+.hint{margin:28px 0 0;max-width:52ch;opacity:.8}
+.bar{display:flex;flex-wrap:wrap;gap:14px 28px;align-items:flex-end;margin:46px 0 0}
+.grp{display:flex;flex-direction:column;gap:8px}
+.lab{font:600 11px Inter;letter-spacing:.08em;text-transform:uppercase;opacity:.65}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button,.act{font:600 14px Inter;min-height:42px;padding:0 18px;border-radius:21px;border:0;cursor:pointer}
+.rng{display:flex;flex-direction:column;gap:6px;min-width:170px}
+.rng label{display:flex;justify-content:space-between;font-weight:500;font-size:13px}
+.rng input{accent-color:#6cc8ff;width:100%}
+button:focus-visible,input:focus-visible,.goo:focus-visible{outline:2px dashed currentColor;outline-offset:6px}
+</style>
+</head>
+<body>
+<header>
+ <span class="brand" data-lum-text data-t=".2">Gel type</span>
+ <nav><a href="./kit.html">Lumorphism kit</a> &nbsp;·&nbsp; <a href="./editor.html">Material editor</a></nav>
+</header>
+<main>
+ <h1 class="goo" id="goo" data-lum-text data-lum-goo data-t=".22" contenteditable="true" spellcheck="false" aria-label="Editable headline: press, drag and watch it run">Touch, and it runs.</h1>
+ <p class="hint">Press a letter and it gives way, wet and heavy. Let go, and it runs in slow drips before gathering itself back into form. Drag to smear. Click to write a line of your own.</p>
+ <div class="bar">
+  <div class="grp"><span class="lab">Material</span><div class="seg" id="mats">
+   <button data-lum data-m="glow" data-t=".1">Glow gel</button><button data-lum data-m="syrup" data-t=".6" data-gp="red">Syrup</button><button data-lum data-m="milk" data-t=".7">Milk</button><button data-lum data-m="mercury" data-t=".6">Mercury</button><button data-lum data-m="jelly" data-t=".7" data-gp="clear">Jelly</button>
+  </div></div>
+  <div class="rng"><label for="gravity">Gravity <output id="o-gravity">1.0</output></label><input id="gravity" type="range" min="0" max="2.5" step="0.1" value="1"></div>
+  <div class="rng"><label for="reform">Recovery <output id="o-reform">1.0</output></label><input id="reform" type="range" min="0.2" max="3" step="0.1" value="1"></div>
+  <div class="rng"><label for="visc">Viscosity <output id="o-visc">0.55</output></label><input id="visc" type="range" min="0" max="1" step="0.05" value="0.55"></div>
+  <div class="grp"><span class="lab">&nbsp;</span><div class="seg"><button class="act" id="shake" data-lum data-t=".75">Stir it</button><button class="act" id="room" data-lum data-t=".75">Lights on</button></div></div>
+ </div>
+</main>
+<script src="./lumorphism.js" data-room="dark" data-material="glow" data-viscosity=".55" data-hue="neon"></script>
+<script>
+const L = window.Lumorphism, $ = (id) => document.getElementById(id), goo = $("goo");
+let dark = true, mat = "glow";
+function pickMat(m) {
+  mat = m;
+  for (const b of $("mats").children) { const on = b.dataset.m === m; b.setAttribute("aria-pressed", on); b.dataset.t = on ? ".08" : ".75"; }
+  goo.dataset.mat = m;
+  const src = [...$("mats").children].find((b) => b.dataset.m === m);
+  goo.dataset.t = { glow: ".22", syrup: ".55", milk: ".6", mercury: ".6", jelly: ".6" }[m];
+  if (src.dataset.gp) goo.dataset.pig = src.dataset.gp; else delete goo.dataset.pig;
+}
+$("mats").onclick = (e) => { const b = e.target.closest("button"); if (b) pickMat(b.dataset.m); };
+for (const k of ["gravity", "reform", "visc"]) $(k).oninput = () => {
+  const v = +$(k).value; $("o-" + k).value = v.toFixed(k === "visc" ? 2 : 1);
+  L.set(k === "visc" ? "viscosity" : k, v);
+};
+$("room").onclick = () => { dark = !dark; L.set("room", dark ? "dark" : "light"); $("room").textContent = dark ? "Lights on" : "Lights off"; };
+// shake: poke a handful of letters at random so the whole word starts to run
+$("shake").onclick = () => {
+  const r = goo.getBoundingClientRect();
+  for (let i = 0; i < 6; i++) setTimeout(() => L.poke(r.left + Math.random() * r.width, r.top + r.height * (0.3 + Math.random() * 0.5), 0.9), i * 90);
+};
+// typing must not poke: only presses on the letters do, and typing keeps the caret where it was
+goo.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); goo.blur(); } });
+goo.addEventListener("input", () => { if (goo.textContent.length > 40) goo.textContent = goo.textContent.slice(0, 40); });
+pickMat("glow");
+</script>
+</body>
+</html>
