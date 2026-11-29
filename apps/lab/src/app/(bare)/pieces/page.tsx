@@ -9,6 +9,11 @@ export const metadata: Metadata = {
 
 const pieces = [
   {
+    slug: "resham",
+    title: "Resham",
+    line: "A length of silk, solved thread by thread: pull it, cut it, fly it in the wind.",
+  },
+  {
     slug: "matterism",
     title: "Matterism",
     line: "A design language of poured matter: controls and headlines of glowing gel, water, glass and metal.",
