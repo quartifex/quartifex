@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lumorphism material editor</title>
+<title>Matterism material editor</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%}
-body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--lum-ink);display:grid;grid-template-columns:340px 1fr;min-height:100vh}
+body{font:14px/1.45 Inter,system-ui,sans-serif;color:var(--matter-ink);display:grid;grid-template-columns:340px 1fr;min-height:100vh}
 a{color:inherit}
 aside{position:sticky;top:0;height:100vh;overflow:auto;padding:20px 20px 40px;background:rgba(14,17,23,.86);color:#e9edf3;backdrop-filter:blur(14px);border-right:1px solid rgba(255,255,255,.08)}
 aside h1{font:800 20px/1.1 Rubik,sans-serif;margin:0 0 4px}
@@ -30,7 +30,7 @@ select{width:100%}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 main{padding:clamp(24px,4vw,56px);min-width:0}
 .top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
-.top p{max-width:52ch;color:var(--lum-ink);opacity:.75;margin:6px 0 0}
+.top p{max-width:52ch;color:var(--matter-ink);opacity:.75;margin:6px 0 0}
 .hl{font:800 clamp(48px,7vw,96px)/1 Rubik,sans-serif;letter-spacing:-.02em;margin:0}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:34px;margin:44px 0}
 .cell{display:flex;flex-direction:column;gap:12px;align-items:flex-start}
@@ -52,9 +52,9 @@ main{padding:clamp(24px,4vw,56px);min-width:0}
 .out{margin:10px 0 60px;max-width:900px}
 .tabs{display:flex;gap:6px;margin:0 0 8px}
 .tabs button{font:600 13px Inter;padding:8px 14px;border-radius:10px;border:1px solid rgba(127,140,160,.35);background:rgba(255,255,255,.4);color:inherit;cursor:pointer}
-html.lum-dark .tabs button{background:rgba(255,255,255,.06)}
+html.matter-dark .tabs button{background:rgba(255,255,255,.06)}
 .tabs button[aria-selected=true]{background:#14171d;color:#fff;border-color:#14171d}
-html.lum-dark .tabs button[aria-selected=true]{background:#e9edf3;color:#14171d}
+html.matter-dark .tabs button[aria-selected=true]{background:#e9edf3;color:#14171d}
 pre{margin:0;padding:18px;border-radius:16px;background:rgba(12,15,20,.9);color:#dfe6ef;font:12.5px/1.6 ui-monospace,Menlo,monospace;overflow:auto;max-height:360px;white-space:pre}
 .acts{display:flex;gap:8px;margin:10px 0 0;flex-wrap:wrap}
 .acts .btn{background:#14171d;border-color:#14171d}
@@ -65,7 +65,7 @@ pre{margin:0;padding:18px;border-radius:16px;background:rgba(12,15,20,.9);color:
 </head>
 <body>
 <aside aria-label="Material dials">
- <a class="back" href="./kit.html" style="color:#9aa5b4">&larr; Lumorphism kit</a>
+ <a class="back" href="./kit.html" style="color:#9aa5b4">&larr; Matterism kit</a>
  <h1 style="margin-top:12px">Compose a material</h1>
  <p class="sub">Shape a substance by hand, watch it settle on real components, and keep the recipe.</p>
 
@@ -93,19 +93,19 @@ pre{margin:0;padding:18px;border-radius:16px;background:rgba(12,15,20,.9);color:
 <main>
  <div class="top">
   <div>
-   <h1 class="hl" data-lum-text data-mat="custom" id="hl">Aa Material</h1>
+   <h1 class="hl" data-matter-text data-mat="custom" id="hl">Aa Material</h1>
    <p id="desc">Every component below is poured from the material you compose.</p>
   </div>
  </div>
 
  <div class="grid" id="preview">
-  <div class="cell"><span class="k">Button</span><button class="pbtn" data-lum data-mat="custom" data-v="t">Pour it</button></div>
-  <div class="cell"><span class="k">Chips</span><div class="chips"><button class="chip" data-lum data-mat="custom" data-v="t">Liquid</button><button class="chip" data-lum data-mat="custom" data-v="t2">Gel</button><button class="chip" data-lum data-mat="custom" data-v="t3">Solid</button></div></div>
-  <div class="cell"><span class="k">Switch</span><button class="toggle" role="switch" aria-checked="true" aria-label="Example switch" data-lum data-mat="custom" data-v="track"><span class="knob" data-lum data-mat="custom" data-v="knob" data-z="1"></span></button></div>
-  <div class="cell" style="grid-column:span 2;min-width:0"><span class="k">Card</span><div class="card" data-lum data-mat="custom" data-v="t2"><b>Card surface</b><span>Content sits on the material.</span></div></div>
-  <div class="cell"><span class="k">Slider</span><div class="slider"><span class="track" data-lum data-mat="custom" data-v="track"></span><span class="fill" id="sfill" data-lum data-mat="custom" data-v="knob" data-z="1" style="width:62%"></span><input id="srange" type="range" min="4" max="100" value="62" aria-label="Example slider"></div></div>
-  <div class="cell"><span class="k">Field</span><input class="field" data-lum data-mat="custom" data-v="t3" placeholder="Type here" aria-label="Example field"></div>
-  <div class="cell"><span class="k">Avatar</span><div class="avatar" data-lum data-mat="custom" data-v="t">NA</div></div>
+  <div class="cell"><span class="k">Button</span><button class="pbtn" data-matter data-mat="custom" data-v="t">Pour it</button></div>
+  <div class="cell"><span class="k">Chips</span><div class="chips"><button class="chip" data-matter data-mat="custom" data-v="t">Liquid</button><button class="chip" data-matter data-mat="custom" data-v="t2">Gel</button><button class="chip" data-matter data-mat="custom" data-v="t3">Solid</button></div></div>
+  <div class="cell"><span class="k">Switch</span><button class="toggle" role="switch" aria-checked="true" aria-label="Example switch" data-matter data-mat="custom" data-v="track"><span class="knob" data-matter data-mat="custom" data-v="knob" data-z="1"></span></button></div>
+  <div class="cell" style="grid-column:span 2;min-width:0"><span class="k">Card</span><div class="card" data-matter data-mat="custom" data-v="t2"><b>Card surface</b><span>Content sits on the material.</span></div></div>
+  <div class="cell"><span class="k">Slider</span><div class="slider"><span class="track" data-matter data-mat="custom" data-v="track"></span><span class="fill" id="sfill" data-matter data-mat="custom" data-v="knob" data-z="1" style="width:62%"></span><input id="srange" type="range" min="4" max="100" value="62" aria-label="Example slider"></div></div>
+  <div class="cell"><span class="k">Field</span><input class="field" data-matter data-mat="custom" data-v="t3" placeholder="Type here" aria-label="Example field"></div>
+  <div class="cell"><span class="k">Avatar</span><div class="avatar" data-matter data-mat="custom" data-v="t">NA</div></div>
  </div>
 
  <section class="out" aria-label="Export">
@@ -122,9 +122,9 @@ pre{margin:0;padding:18px;border-radius:16px;background:rgba(12,15,20,.9);color:
  </section>
 </main>
 
-<script src="./lumorphism.js" data-room="light" data-material="glow"></script>
+<script src="./matterism.js" data-room="light" data-material="glow"></script>
 <script>
-const L = window.Lumorphism, $ = (id) => document.getElementById(id);
+const L = window.Matterism, $ = (id) => document.getElementById(id);
 const BODY = [
   ["state", "State", 0, 1, 0.01, "Gas, liquid, gel or solid.", (v) => v < 0.2 ? "gas" : v < 0.5 ? "liquid" : v < 0.75 ? "gel" : v < 0.9 ? "soft" : "solid"],
   ["gain", "Glow", 0, 1.6, 0.01, "Light it gives off; 0 is an unlit body."],
@@ -195,7 +195,7 @@ function apply() {
 /* ---------- export ---------- */
 let tab = "html";
 function attrs() {
-  const d = dialsOut(), base = M[st.preset], a = [`data-lum="${st.preset}"`, `data-t="${r2(st.t)}"`, `data-glow="${st.hue}"`];
+  const d = dialsOut(), base = M[st.preset], a = [`data-matter="${st.preset}"`, `data-t="${r2(st.t)}"`, `data-glow="${st.hue}"`];
   if (st.pig) a.push(`data-pig="${PIG[st.pig]}"`);
   for (const k in d) if (Math.abs(d[k] - base[k]) > 0.005) a.push(`data-${k}="${d[k]}"`);
   if (st.rim) a.push(`data-rim="${r2(st.rim)}"`);
@@ -205,9 +205,9 @@ function attrs() {
 function code() {
   const d = dialsOut(), name = "my-material";
   const txt = {
-    html: `<!-- once per page -->\n<script src="lumorphism.js" data-room="${st.room}" data-surface="${st.surface}" data-viscosity="${r2(st.visc)}"${st.bounce >= 0 ? ` data-bounce="${r2(st.bounce)}"` : ""} data-overflow="${st.over}"></` + `script>\n\n<!-- any element -->\n<button ${attrs().join(" ")}>Pour it</button>\n<h1 data-lum-text ${attrs().slice(1).join(" ")}>Headline</h1>`,
-    js: `Lumorphism.material("${name}", ${JSON.stringify(d, null, 2)});\nLumorphism.set({ viscosity: ${r2(st.visc)}, bounce: ${st.bounce < 0 ? '"auto"' : r2(st.bounce)}, overflow: ${st.over}, room: "${st.room}", surface: "${st.surface}" });\n\n// then: <button data-lum="${name}" data-t="${r2(st.t)}" data-glow="${st.hue}">Pour it</button>`,
-    css: `/* Lumorphism material tokens: ${name} */\n:root {\n${Object.entries({ ...d, "ink-share": r2(st.t), hue: st.hue, pigment: PIG[st.pig], "edge-glow": r2(st.rim), "spill-reach": r2(st.reach), viscosity: r2(st.visc), bounce: st.bounce < 0 ? "auto" : r2(st.bounce), overflow: st.over + "px" }).map(([k, v]) => `  --lum-${k}: ${v};`).join("\n")}\n}`,
+    html: `<!-- once per page -->\n<script src="matterism.js" data-room="${st.room}" data-surface="${st.surface}" data-viscosity="${r2(st.visc)}"${st.bounce >= 0 ? ` data-bounce="${r2(st.bounce)}"` : ""} data-overflow="${st.over}"></` + `script>\n\n<!-- any element -->\n<button ${attrs().join(" ")}>Pour it</button>\n<h1 data-matter-text ${attrs().slice(1).join(" ")}>Headline</h1>`,
+    js: `Matterism.material("${name}", ${JSON.stringify(d, null, 2)});\nMatterism.set({ viscosity: ${r2(st.visc)}, bounce: ${st.bounce < 0 ? '"auto"' : r2(st.bounce)}, overflow: ${st.over}, room: "${st.room}", surface: "${st.surface}" });\n\n// then: <button data-matter="${name}" data-t="${r2(st.t)}" data-glow="${st.hue}">Pour it</button>`,
+    css: `/* Matterism material tokens: ${name} */\n:root {\n${Object.entries({ ...d, "ink-share": r2(st.t), hue: st.hue, pigment: PIG[st.pig], "edge-glow": r2(st.rim), "spill-reach": r2(st.reach), viscosity: r2(st.visc), bounce: st.bounce < 0 ? "auto" : r2(st.bounce), overflow: st.over + "px" }).map(([k, v]) => `  --lum-${k}: ${v};`).join("\n")}\n}`,
     json: JSON.stringify({ name, from: st.preset, dials: d, inkShare: r2(st.t), hue: st.hue, pigment: PIG[st.pig], edgeGlow: r2(st.rim), spillReach: r2(st.reach), page: { viscosity: r2(st.visc), bounce: st.bounce < 0 ? "auto" : r2(st.bounce), overflow: st.over, room: st.room, surface: st.surface } }, null, 2),
   };
   $("code").textContent = txt[tab];

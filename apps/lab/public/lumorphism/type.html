@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Gel type · Lumorphism</title>
+<title>Gel type · Matterism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@700;800;900&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--lum-ink);display:flex;flex-direction:column}
+body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--matter-ink);display:flex;flex-direction:column}
 a{color:inherit}
 header{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,4vw,48px);gap:16px;flex-wrap:wrap}
 header a{text-decoration:none;font-weight:500;opacity:.75}
@@ -29,25 +29,25 @@ button:focus-visible,input:focus-visible,.goo:focus-visible{outline:2px dashed c
 </head>
 <body>
 <header>
- <span class="brand" data-lum-text data-t=".2">Gel type</span>
- <nav><a href="./kit.html">Lumorphism kit</a> &nbsp;·&nbsp; <a href="./editor.html">Material editor</a></nav>
+ <span class="brand" data-matter-text data-t=".2">Gel type</span>
+ <nav><a href="./kit.html">Matterism kit</a> &nbsp;·&nbsp; <a href="./editor.html">Material editor</a></nav>
 </header>
 <main>
- <h1 class="goo" id="goo" data-lum-text data-lum-goo data-t=".22" contenteditable="true" spellcheck="false" aria-label="Editable headline: press, drag and watch it run">Touch, and it runs.</h1>
+ <h1 class="goo" id="goo" data-matter-text data-matter-goo data-t=".22" contenteditable="true" spellcheck="false" aria-label="Editable headline: press, drag and watch it run">Touch, and it runs.</h1>
  <p class="hint">Press a letter and it gives way, wet and heavy. Let go, and it runs in slow drips before gathering itself back into form. Drag to smear. Click to write a line of your own.</p>
  <div class="bar">
   <div class="grp"><span class="lab">Material</span><div class="seg" id="mats">
-   <button data-lum data-m="glow" data-t=".1">Glow gel</button><button data-lum data-m="syrup" data-t=".6" data-gp="red">Syrup</button><button data-lum data-m="milk" data-t=".7">Milk</button><button data-lum data-m="mercury" data-t=".6">Mercury</button><button data-lum data-m="jelly" data-t=".7" data-gp="clear">Jelly</button>
+   <button data-matter data-m="glow" data-t=".1">Glow gel</button><button data-matter data-m="syrup" data-t=".6" data-gp="red">Syrup</button><button data-matter data-m="milk" data-t=".7">Milk</button><button data-matter data-m="mercury" data-t=".6">Mercury</button><button data-matter data-m="jelly" data-t=".7" data-gp="clear">Jelly</button>
   </div></div>
   <div class="rng"><label for="gravity">Gravity <output id="o-gravity">1.0</output></label><input id="gravity" type="range" min="0" max="2.5" step="0.1" value="1"></div>
   <div class="rng"><label for="reform">Recovery <output id="o-reform">1.0</output></label><input id="reform" type="range" min="0.2" max="3" step="0.1" value="1"></div>
   <div class="rng"><label for="visc">Viscosity <output id="o-visc">0.55</output></label><input id="visc" type="range" min="0" max="1" step="0.05" value="0.55"></div>
-  <div class="grp"><span class="lab">&nbsp;</span><div class="seg"><button class="act" id="shake" data-lum data-t=".75">Stir it</button><button class="act" id="room" data-lum data-t=".75">Lights on</button></div></div>
+  <div class="grp"><span class="lab">&nbsp;</span><div class="seg"><button class="act" id="shake" data-matter data-t=".75">Stir it</button><button class="act" id="room" data-matter data-t=".75">Lights on</button></div></div>
  </div>
 </main>
-<script src="./lumorphism.js" data-room="dark" data-material="glow" data-viscosity=".55" data-hue="neon"></script>
+<script src="./matterism.js" data-room="dark" data-material="glow" data-viscosity=".55" data-hue="neon"></script>
 <script>
-const L = window.Lumorphism, $ = (id) => document.getElementById(id), goo = $("goo");
+const L = window.Matterism, $ = (id) => document.getElementById(id), goo = $("goo");
 let dark = true, mat = "glow";
 function pickMat(m) {
   mat = m;

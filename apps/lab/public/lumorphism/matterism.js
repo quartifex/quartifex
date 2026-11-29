@@ -1,17 +1,17 @@
 /*!
- * Lumorphism kit: one script turns marked elements into poured, glowing material.
+ * Matterism kit: one script turns marked elements into poured, glowing material.
  *
- *   <script src="lumorphism.js" data-material="glow" data-room="light" data-surface="table"></script>
- *   <button data-lum>Pour me</button>
- *   <h1 data-lum-text>Poured from light</h1>
+ *   <script src="matterism.js" data-material="glow" data-room="light" data-surface="table"></script>
+ *   <button data-matter>Pour me</button>
+ *   <h1 data-matter-text>Poured from light</h1>
  *
  * Self-hosted. No dependencies. WebGL2, with a plain CSS fallback.
  */
 (() => {
 "use strict";
-if (window.Lumorphism) return;
+if (window.Matterism || window.Lumorphism) return;
 const MAXB = 48, MAXT = 6, MAXR = 24, PAD = 40;
-const POUR = "[data-lum],.gel", TEXT = "[data-lum-text],.geltext";
+const POUR = "[data-matter],[data-lum],.gel", TEXT = "[data-matter-text],[data-lum-text],.geltext";
 const HUES = { ice: [0.42, 0.6, 1.0], neon: [0.1, 0.75, 1.0], acid: [0.5, 1.0, 0.25], rose: [1.0, 0.32, 0.62], amber: [1.0, 0.58, 0.14] };
 const HUE_LIST = Object.values(HUES);
 const PIGS = { black: [0.02, 0.02, 0.028], red: [0.78, 0.05, 0.16], violet: [0.34, 0.08, 0.78], clear: [0.97, 0.98, 0.99] };
@@ -68,25 +68,25 @@ function parseColor(v) {
 const css = document.createElement("style");
 css.textContent = `
 html{background:transparent}
-canvas[data-lum-canvas]{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
-:where([data-lum],.gel){background:transparent!important;border-color:transparent!important;box-shadow:none!important;position:relative}
-:where([data-lum],.gel).lum-ink-dark{color:#eef2f8}
-:where([data-lum],.gel).lum-ink-glow,:where([data-lum],.gel).lum-ink-milk{color:#0c0f15}
-:where([data-lum],.gel).lum-ink-page{color:var(--lum-ink)}
-html{--lum-ink:#14171d}html.lum-dark{--lum-ink:#e8ecf2}
-:where([data-lum-text],.geltext){color:transparent!important;caret-color:var(--lum-ink)}
-:where([data-lum-text],.geltext)::selection{background:rgba(120,170,255,.35)}
-html.lum-nogl :where([data-lum],.gel){background:linear-gradient(#26303f,#141a24)!important;color:#eef2f8;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px rgba(0,0,0,.25)!important}
-html.lum-nogl :where([data-lum],.gel).lum-ink-glow{background:radial-gradient(circle at 40% 35%,#eaf6ff,#7cc8ff)!important;color:#0c0f15}
-html.lum-nogl :where([data-lum-text],.geltext){color:var(--lum-ink)!important}
-[data-lum-goo]{touch-action:none;cursor:grab}[data-lum-goo]:active{cursor:grabbing}
+canvas[data-matter-canvas]{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;display:block}
+:where([data-matter],[data-lum],.gel){background:transparent!important;border-color:transparent!important;box-shadow:none!important;position:relative}
+:where([data-matter],[data-lum],.gel).matter-ink-dark{color:#eef2f8}
+:where([data-matter],[data-lum],.gel).matter-ink-glow,:where([data-matter],[data-lum],.gel).matter-ink-milk{color:#0c0f15}
+:where([data-matter],[data-lum],.gel).matter-ink-page{color:var(--matter-ink)}
+html{--matter-ink:#14171d}html.matter-dark{--matter-ink:#e8ecf2}
+:where([data-matter-text],[data-lum-text],.geltext){color:transparent!important;caret-color:var(--matter-ink)}
+:where([data-matter-text],[data-lum-text],.geltext)::selection{background:rgba(120,170,255,.35)}
+html.matter-nogl :where([data-matter],[data-lum],.gel){background:linear-gradient(#26303f,#141a24)!important;color:#eef2f8;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 8px 18px rgba(0,0,0,.25)!important}
+html.matter-nogl :where([data-matter],[data-lum],.gel).matter-ink-glow{background:radial-gradient(circle at 40% 35%,#eaf6ff,#7cc8ff)!important;color:#0c0f15}
+html.matter-nogl :where([data-matter-text],[data-lum-text],.geltext){color:var(--matter-ink)!important}
+[data-matter-goo],[data-lum-goo]{touch-action:none;cursor:grab}[data-matter-goo]:active,[data-lum-goo]:active{cursor:grabbing}
 `;
 document.head.appendChild(css);
 
-let cv = document.querySelector("canvas[data-lum-canvas]");
-if (!cv) { cv = document.createElement("canvas"); cv.setAttribute("data-lum-canvas", ""); cv.setAttribute("aria-hidden", "true"); (document.body || document.documentElement).prepend(cv); }
+let cv = document.querySelector("canvas[data-matter-canvas]");
+if (!cv) { cv = document.createElement("canvas"); cv.setAttribute("data-matter-canvas", ""); cv.setAttribute("aria-hidden", "true"); (document.body || document.documentElement).prepend(cv); }
 const gl = cv.getContext("webgl2", { antialias: false });
-if (!gl) document.documentElement.classList.add("lum-nogl");
+if (!gl) document.documentElement.classList.add("matter-nogl");
 
 const fs = `#version 300 es
 precision highp float;
@@ -481,7 +481,11 @@ function readTune(el) {
   t.rgb = parseColor(d.glow ?? d.hue);
   return t;
 }
-const matName = (el) => el.dataset.mat || (el.dataset.lum && MATS[el.dataset.lum] ? el.dataset.lum : el.dataset.lumText && MATS[el.dataset.lumText] ? el.dataset.lumText : null);
+const matName = (el) => {
+  const d = el.dataset;
+  for (const v of [d.mat, d.matter, d.matterText, d.lum, d.lumText]) if (v && MATS[v]) return v;
+  return null;
+};
 const matOf = (el) => MATS[matName(el)] || MATS[S.mat] || MATS.glow;
 function dials(el, tu) {
   const m = matOf(el), o = {};
@@ -504,7 +508,7 @@ function addGel(el) {
   const g = { el, base: tOf(el), t: 1, z: +(el.dataset.z || 0), hover: 0, press: 0, focus: 0, flare: 0,
     s: 0, sv: 0, wob: 0, seen: !io, a: reduced ? 1 : 0, av: 0, show: 1, tune: readTune(el), off: [] };
   gels.push(g); byEl.set(el, g); if (io) io.observe(el);
-  const target = el.closest("button,a,input,label,[role=button],[role=switch],[data-lum-hit]") || el;
+  const target = el.closest("button,a,input,label,[role=button],[role=switch],[data-matter-hit]") || el;
   const on = (n, f) => { target.addEventListener(n, f); g.off.push(() => target.removeEventListener(n, f)); };
   on("pointerenter", () => { g.hover = 1; });
   on("pointerleave", () => { g.hover = 0; g.press = 0; });
@@ -611,7 +615,7 @@ function buildAtlas() {
   gl.texImage2D(gl.TEXTURE_2D, 0, floatLinear ? gl.R32F : gl.R16F, AW, AH, 0, gl.RED, gl.FLOAT, sd);
 }
 
-/* ---------- gel type: headlines marked data-lum-goo can be poked, smeared and left to drip ---------- */
+/* ---------- gel type: headlines marked data-matter-goo can be poked, smeared and left to drip ---------- */
 // a coarse grid over the screen holds a displacement; letters are drawn from where it points
 const CELL = 8;
 let GW = 0, GH = 0, DX, DY, VX, VY, WET, DISP, gooActive = false, gooLive = 0;
@@ -626,7 +630,7 @@ function gooResize() {
   WET = new Float32Array(GW * GH); DISP = new Float32Array(GW * GH * 2);
   DL = new Float32Array(GW); DV = new Float32Array(GW); DWET = new Float32Array(GW); DLS = new Float32Array(GW); DLT = new Float32Array(GW); DOFF = new Float32Array(GW); DSPAN = new Float32Array(GW); DTOP = new Float32Array(GW); DRIP = new Float32Array(GW * 4); DTMP = new Int32Array(GW); DEL = new Array(GW).fill(null);
 }
-const isGoo = (el) => el && el.closest && el.closest("[data-lum-goo]");
+const isGoo = (el) => el && el.closest && el.closest("[data-matter-goo],[data-lum-goo]");
 function gooTouch(x, y, rad, fn) {
   const c0 = Math.max(0, Math.floor((x - rad) / CELL)), c1 = Math.min(GW - 1, Math.ceil((x + rad) / CELL));
   const r0 = Math.max(0, Math.floor((y - rad) / CELL)), r1 = Math.min(GH - 1, Math.ceil((y + rad) / CELL));
@@ -636,7 +640,7 @@ function gooTouch(x, y, rad, fn) {
   }
 }
 function wetColumns(x, y, rad, amt) {
-  const el = document.elementsFromPoint(x, y).map(isGoo).find(Boolean) || [...document.querySelectorAll("[data-lum-goo]")].find((e) => { const r = e.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top - 20 && y <= r.bottom + 20; });
+  const el = document.elementsFromPoint(x, y).map(isGoo).find(Boolean) || [...document.querySelectorAll("[data-matter-goo],[data-lum-goo]")].find((e) => { const r = e.getBoundingClientRect(); return x >= r.left && x <= r.right && y >= r.top - 20 && y <= r.bottom + 20; });
   if (!el) return;
   const c0 = Math.max(0, Math.floor((x - rad) / CELL)), c1 = Math.min(GW - 1, Math.ceil((x + rad) / CELL));
   // a drip hangs from the line that was touched, from just above its baseline, so it is drawn out of
@@ -817,7 +821,7 @@ function frame(now) {
   const v = S.visc;
   const ease = 1 - Math.exp(-dt * 3);
   S.amb += (S.ambTo - S.amb) * ease; S.haze += (S.hazeTo - S.haze) * ease * 0.5; S.warm += (S.warmTo - S.warm) * ease * 0.5; S.wet += (S.wetTo - S.wet) * ease;
-  document.documentElement.classList.toggle("lum-dark", S.amb < 0.22);
+  document.documentElement.classList.toggle("matter-dark", S.amb < 0.22);
   for (const f of hooks) f(dt, clock);
   // keep frames quick: step the resolution down if the device is struggling
   ft.push(dt); if (ft.length > 40) { const avg = ft.reduce((a, b) => a + b) / ft.length; ft.length = 0; if (avg > 0.034 && dpr > 1.05) { dpr = Math.max(1, dpr * 0.85); resize(true); } }
@@ -854,7 +858,7 @@ function frame(now) {
     if (!matName(g.el) && dl.gain < 0.9) dl.gain = Math.max(dl.gain, clamp((0.55 - g.t) / 0.5, 0, 1) * 0.9);
     const ink = inkFor(g.t, dl);
     const cl = g.el.classList;
-    if (g.ink !== ink) { if (g.ink) cl.remove("lum-ink-" + g.ink); cl.add("lum-ink-" + ink); g.ink = ink; }
+    if (g.ink !== ink) { if (g.ink) cl.remove("matter-ink-" + g.ink); cl.add("matter-ink-" + ink); g.ink = ink; }
     if (r.width < 1 || r.bottom < -80 || r.top > Hh + 80 || n >= MAXB || g.a < 0.02) continue;
     // solids barely give; gases billow
     const firm = clamp((dl.state - 0.7) / 0.25, 0, 1);
@@ -943,7 +947,7 @@ const api = {
   version: "1.0.0",
   materials: MATS, hues: HUES, pigments: PIGS, surfaces: SURFACES,
   set, get,
-  /** add or replace a material: Lumorphism.material("frost", { gain: 0, dens: .1, refr: 2, state: 1, rough: .4 }) */
+  /** add or replace a material: Matterism.material("frost", { gain: 0, dens: .1, refr: 2, state: 1, rough: .4 }) */
   material(name, d) { MATS[name] = { ...M0, name, group: "Custom", ...d }; return api; },
   ripple(x, y, a) { addRipple(x, y, a); return api; },
   poke(x, y, p) { poke(x, y, p); return api; },
@@ -954,6 +958,8 @@ const api = {
   pour(el) { addGel(el); return api; },
   supported: !!gl,
 };
+window.Matterism = api;
+// the system began as Lumorphism; pages written for that name keep working
 window.Lumorphism = api;
 
 function start() {
@@ -964,10 +970,10 @@ function start() {
   if (!cv.isConnected) document.body.prepend(cv);
   resize(); atlasW = innerWidth;
   scan(document.body);
-  mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-t", "data-glow", "data-hue", "data-mat", "data-lum", "data-lum-text", "data-gain", "data-reach", "data-e", "data-rim", "data-pig", "data-dens", "data-refr", "data-metal", "data-milk", "data-state", "data-rough", "data-spec", "data-tint", "data-overflow", "data-bounce", "data-z", "class"] });
+  mo.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["data-t", "data-glow", "data-hue", "data-mat", "data-matter", "data-matter-text", "data-lum", "data-lum-text", "data-gain", "data-reach", "data-e", "data-rim", "data-pig", "data-dens", "data-refr", "data-metal", "data-milk", "data-state", "data-rough", "data-spec", "data-tint", "data-overflow", "data-bounce", "data-z", "class"] });
   if (document.fonts) document.fonts.ready.then(queueAtlas);
   requestAnimationFrame(frame);
-  document.dispatchEvent(new CustomEvent("lumorphism:ready", { detail: api }));
+  document.dispatchEvent(new CustomEvent("matterism:ready", { detail: api }));
 }
 if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

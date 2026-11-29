@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lumorphism</title>
+<title>Matterism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -160,7 +160,7 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
 <body>
 <canvas id="c" aria-hidden="true"></canvas>
 <header><div class="wrap">
- <div class="brand geltext" data-t=".2" data-glow="accent">Lumorphism</div>
+ <div class="brand geltext" data-t=".2" data-glow="accent">Matterism</div>
  <nav><a href="#rules">Rules</a><a href="#components">Components</a><a href="#materials">Materials</a><a href="#play">Interactions</a><a href="#tokens">Tokens</a><a href="#use">The kit</a></nav>
  <button class="gel switch" id="room" role="switch" aria-checked="false" aria-label="Lights off" data-t=".86" data-glow="accent"><span class="knob gel" data-t=".7" data-z="1" data-glow="accent"></span></button>
 </div></header>
@@ -168,7 +168,7 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
 <section class="wrap hero">
  <div>
   <h1 class="geltext" data-t=".32" data-glow="accent">Interfaces poured from light.</h1>
-  <p class="lede">Lumorphism is a design language where every surface, and every headline, is a glowing gel. A control's state is its mix: more glow pigment when it's live, more black when it rests.</p>
+  <p class="lede">Matterism is a design language in which every surface, and every headline, is poured matter: glowing gel, clear water, glass, metal, drifting smoke. A control's state is its mix: more light when it is live, more ink when it rests.</p>
   <div class="row" style="margin-top:26px">
    <a class="gel" href="#components" data-t=".08" data-glow="accent">See it work</a>
    <a class="gel" href="#rules" data-t=".62" data-glow="accent">Read the rules</a>
@@ -421,7 +421,7 @@ footer{padding:40px 0 60px;color:var(--soft);font-size:13.5px}
  </div>
 </aside>
 <div class="gel" id="lamp" data-t="0" data-z="3" data-glow="accent"></div>
-<footer><div class="wrap">Lumorphism, a Quartifex Lab concept. Rendered live in WebGL 2: emission and absorption through the gel's thickness, refraction, softbox gloss, ripples and light spilled on the surface. Headlines are signed distance fields made from the page's own text.</div></footer>
+<footer><div class="wrap">Matterism, a Quartifex Lab concept. Rendered live in WebGL 2: emission and absorption through the gel's thickness, refraction, softbox gloss, ripples and light spilled on the surface. Headlines are signed distance fields made from the page's own text.</div></footer>
 <script>
 {
 const MAXB = 48, MAXT = 6, MAXR = 10, PAD = 40;
@@ -472,7 +472,7 @@ $("pigs").insertAdjacentHTML("beforeend", PIGS.map((p, i) => `<button style="bac
 function code() {
   const h = HUES[S.accent].c.map((v) => Math.round(v * 255));
   $("code").textContent =
-`/* Lumorphism tokens */
+`/* Matterism tokens */
 --glow-hue: rgb(${h.join(" ")});     /* ${HUES[S.accent].n} */
 --ink-pigment: ${PIGS[S.pig].n.toLowerCase()};/* the second pigment */
 ${CHARGE.map(([n, c]) => `--charge-${n.toLowerCase()}: ${c};`.padEnd(36) + `/* ${Math.round(c * 100)}% glow, ${Math.round((1 - c) * 100)}% ink */`).join("\n")}

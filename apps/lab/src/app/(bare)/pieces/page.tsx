@@ -9,9 +9,9 @@ export const metadata: Metadata = {
 
 const pieces = [
   {
-    slug: "lumorphism",
-    title: "Lumorphism",
-    line: "A design language of glowing gel: controls and headlines poured from light.",
+    slug: "matterism",
+    title: "Matterism",
+    line: "A design language of poured matter: controls and headlines of glowing gel, water, glass and metal.",
   },
   {
     slug: "dhuan",

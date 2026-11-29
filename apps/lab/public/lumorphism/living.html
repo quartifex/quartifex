@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Living UI · Lumorphism</title>
+<title>Living UI · Matterism</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Rubik:wght@700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--lum-ink)}
+body{margin:0;min-height:100vh;font:15px/1.5 Inter,system-ui,sans-serif;color:var(--matter-ink)}
 a{color:inherit}
 .wrap{max-width:1120px;margin:0 auto;padding:0 clamp(20px,4vw,44px)}
 header{display:flex;justify-content:space-between;align-items:center;padding:22px 0;gap:16px;flex-wrap:wrap}
@@ -44,24 +44,24 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px dashed
 </head>
 <body>
 <div class="wrap">
- <header><span class="brand" data-lum-text data-t=".2">Living UI</span><nav><a href="./kit.html">Lumorphism kit</a></nav></header>
+ <header><span class="brand" data-matter-text data-t=".2">Living UI</span><nav><a href="./kit.html">Matterism kit</a></nav></header>
 
- <h1 data-lum-text data-t=".35" id="title">Delhi, as it is.</h1>
+ <h1 data-matter-text data-t=".35" id="title">Delhi, as it is.</h1>
  <p class="lede">A page that keeps the weather. Rain falls across it and ripples every surface; heavy air dims it to haze; low sun warms it; and at night the lights go out.</p>
  <div class="src">
-  <button id="live" data-lum data-t=".1" aria-pressed="true">The real sky</button>
-  <button id="simb" data-lum data-t=".75" aria-pressed="false">Simulate</button>
+  <button id="live" data-matter data-t=".1" aria-pressed="true">The real sky</button>
+  <button id="simb" data-matter data-t=".75" aria-pressed="false">Simulate</button>
   <select id="city" aria-label="City"></select>
  </div>
  <p class="status" id="status" role="status"></p>
 
  <div class="cards">
-  <div class="card" data-lum="milk" data-t=".2" id="c-wx"><span class="k">Weather</span><span class="v" id="v-temp">–</span><span class="d" id="v-wx">–</span>
-   <div class="meter"><b>Rain</b><span class="t"><span data-lum data-t=".8"></span><i id="m-rain" data-lum data-t=".05" data-z="1" style="width:4%"></i></span></div></div>
-  <div class="card" data-lum="milk" data-t=".2" id="c-air"><span class="k">Air</span><span class="v" id="v-aqi">–</span><span class="d" id="v-air">–</span>
-   <div class="meter"><b>Haze</b><span class="t"><span data-lum data-t=".8"></span><i id="m-haze" data-lum data-t=".05" data-z="1" data-glow="amber" style="width:4%"></i></span></div></div>
-  <div class="card" data-lum="milk" data-t=".2" id="c-sun"><span class="k">Sun</span><span class="v" id="v-sun">–</span><span class="d" id="v-sund">–</span>
-   <div class="meter"><b>Warmth</b><span class="t"><span data-lum data-t=".8"></span><i id="m-warm" data-lum data-t=".05" data-z="1" data-glow="amber" style="width:4%"></i></span></div></div>
+  <div class="card" data-matter="milk" data-t=".2" id="c-wx"><span class="k">Weather</span><span class="v" id="v-temp">–</span><span class="d" id="v-wx">–</span>
+   <div class="meter"><b>Rain</b><span class="t"><span data-matter data-t=".8"></span><i id="m-rain" data-matter data-t=".05" data-z="1" style="width:4%"></i></span></div></div>
+  <div class="card" data-matter="milk" data-t=".2" id="c-air"><span class="k">Air</span><span class="v" id="v-aqi">–</span><span class="d" id="v-air">–</span>
+   <div class="meter"><b>Haze</b><span class="t"><span data-matter data-t=".8"></span><i id="m-haze" data-matter data-t=".05" data-z="1" data-glow="amber" style="width:4%"></i></span></div></div>
+  <div class="card" data-matter="milk" data-t=".2" id="c-sun"><span class="k">Sun</span><span class="v" id="v-sun">–</span><span class="d" id="v-sund">–</span>
+   <div class="meter"><b>Warmth</b><span class="t"><span data-matter data-t=".8"></span><i id="m-warm" data-matter data-t=".05" data-z="1" data-glow="amber" style="width:4%"></i></span></div></div>
  </div>
 
  <section aria-labelledby="simh">
@@ -74,18 +74,18 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px dashed
     <div class="rng"><label for="s-hour">Time of day <output id="o-hour">12:00</output></label><input id="s-hour" type="range" min="0" max="23.75" step="0.25" value="12"><small>Warm at sunrise and sunset; dark through the night.</small></div>
    </div>
    <div class="pre">
-    <button data-lum data-t=".75" data-p="monsoon">Monsoon evening</button>
-    <button data-lum data-t=".75" data-p="smog">Smog morning</button>
-    <button data-lum data-t=".75" data-p="clear">Clear noon</button>
-    <button data-lum data-t=".75" data-p="night">Night</button>
+    <button data-matter data-t=".75" data-p="monsoon">Monsoon evening</button>
+    <button data-matter data-t=".75" data-p="smog">Smog morning</button>
+    <button data-matter data-t=".75" data-p="clear">Clear noon</button>
+    <button data-matter data-t=".75" data-p="night">Night</button>
    </div>
   </fieldset>
  </section>
 </div>
 
-<script src="./lumorphism.js" data-room="light" data-material="glow" data-viscosity=".6"></script>
+<script src="./matterism.js" data-room="light" data-material="glow" data-viscosity=".6"></script>
 <script>
-const L = window.Lumorphism, $ = (id) => document.getElementById(id);
+const L = window.Matterism, $ = (id) => document.getElementById(id);
 const CITIES = {
   delhi: ["Delhi", 28.61, 77.21, "Asia/Kolkata"], mumbai: ["Mumbai", 19.08, 72.88, "Asia/Kolkata"], bengaluru: ["Bengaluru", 12.97, 77.59, "Asia/Kolkata"],
   london: ["London", 51.51, -0.13, "Europe/London"], nyc: ["New York", 40.71, -74.01, "America/New_York"],
@@ -116,7 +116,7 @@ function applyWeather({ rain, aqi, hour, sunrise, sunset, temp, code, live }) {
   $("v-sun").textContent = fmt(hour);
   $("v-sund").textContent = day < 0.05 ? `Night. Sunrise ${fmt(sunrise)}` : golden > 0.3 ? (hour < 12 ? "Sunrise light" : "Sunset light") : `Up ${fmt(sunrise)}, down ${fmt(sunset)}`;
   // the cards follow the light: lit milk by day, glowing glass at night
-  for (const c of document.querySelectorAll(".card")) { c.dataset.lum = day < 0.4 ? "glow" : "milk"; c.dataset.t = day < 0.4 ? ".55" : ".2"; }
+  for (const c of document.querySelectorAll(".card")) { c.dataset.matter = day < 0.4 ? "glow" : "milk"; c.dataset.t = day < 0.4 ? ".55" : ".2"; }
 }
 
 async function getJSON(u) { const r = await fetch(u); if (!r.ok) throw new Error(r.status); return r.json(); }
