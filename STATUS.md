@@ -923,3 +923,5 @@ the Lab seeds or sit beside them?
 - 2026-11-30: `resham` added at `/pieces/resham`. Checked in headless Chromium on WebGPU (SwiftShader), reading frames back from a render target: all four ways of hanging, four patterns, cutting across the cloth and pulling it, and thread stretch measured from the GPU buffers. Opened on his machine through the dev server in the Claude browser pane, which throttles animation (Dhuan also showed 3 fps there), so the real frame rate on his RTX 4070 is not yet known. Not tried: velvet and chiffon by eye, the flag over a longer time, a phone, Safari.
 
 - 2026-11-30: `jugnu` built: glowing-grain mascot with five forms, six palettes, nine moods plus pointer-driven Follow me, four eye styles, petting, poking, dragging and hopping, sound. `pnpm check` green; checked on Nitesh's GPU at 140,000 grains.
+
+- 2026-11-30: Lab rebuilt around the pieces and the pieces renamed (see DECISIONS). `pnpm check` green. Posters captured for all 17 on Nitesh's machine, not hosted, so a deploy shows drawn posters until NEXT_PUBLIC_LAB_MEDIA points at a host. Checked at 1440 wide and on a 390 px phone.

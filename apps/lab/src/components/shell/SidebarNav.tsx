@@ -12,6 +12,7 @@ export type IconName =
   | "stack"
   | "window"
   | "flask"
+  | "spark"
   | "heart"
   | "chat"
   | "user"
@@ -41,6 +42,7 @@ const KIT: Partial<Record<IconName, KitIcon>> = {
 const LOCAL: Partial<Record<IconName, string>> = {
   user: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20a7 7 0 0 1 14 0"/>',
   code: '<path d="m9 7-5 5 5 5"/><path d="m15 7 5 5-5 5"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="2.4"/>',
 };
 
 export function NavIcon({ name }: { name: IconName }) {

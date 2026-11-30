@@ -99,7 +99,12 @@ export function PieceShell<H extends PieceHandle>({
       <div className={styles.shade} aria-hidden="true" />
 
       <header className={styles.top}>
-        <p className={styles.mono}>Quartifex Lab · Personal Concept</p>
+        <p className={styles.mono}>
+          <a href="/lab" className={styles.back}>
+            ← Quartifex Lab
+          </a>{" "}
+          · Personal Concept
+        </p>
         <p className={`${styles.mono} ${styles.readout}`} aria-live="polite">
           <b>{first}</b>
           {rest.length > 0 && <span>{rest.join("\n")}</span>}

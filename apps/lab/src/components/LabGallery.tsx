@@ -64,16 +64,15 @@ export function LabGallery({ entries }: { entries: SeedEntry[] }) {
 
   const built = entries.filter((e) => e.built).length;
   return (
-    <section className={styles.gallery} aria-labelledby="lab-title">
+    <section id="experiments" className={styles.gallery} aria-labelledby="lab-title">
       <div className={styles.head}>
         <div>
-          <h1 id="lab-title" className={styles.title}>
-            Lab
-          </h1>
+          <h2 id="lab-title" className={styles.title}>
+            Experiments
+          </h2>
           <p className={styles.lede}>
-            Small, finished experiments: {entries.length} seeds, {built} built. Open one to play
-            with it. Arrow keys move between cards, Enter opens one, Escape on a seed comes back
-            here.
+            The smaller studies that came before the pieces: {entries.length} seeds, {built} built.
+            Arrow keys move between cards, Enter opens one, Escape on a seed comes back here.
           </p>
         </div>
         <fieldset className={styles.views}>
@@ -129,11 +128,11 @@ export function LabGallery({ entries }: { entries: SeedEntry[] }) {
                   </span>
                 </span>
               </div>
-              <h2 className={styles.name}>
+              <h3 className={styles.name}>
                 <Link href={entry.href} className={styles.link} data-card-link="">
                   {entry.name}
                 </Link>
-              </h2>
+              </h3>
               <p className={styles.note}>{entry.description}</p>
             </li>
           );

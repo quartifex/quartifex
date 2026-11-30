@@ -16,7 +16,7 @@
 .title {
   margin: 0;
   font-family: var(--qx-font-display);
-  font-size: var(--qx-text-3xl);
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
   font-weight: 500;
   line-height: var(--qx-leading-tight);
   letter-spacing: -0.03em;

@@ -14,7 +14,7 @@ const TABS: readonly Tab[] = [
   { label: "Home", href: "/", icon: "home" },
   { label: "Libraries", href: "/?kind=lib", icon: "grid" },
   { label: "Sites", href: "/?kind=site", icon: "work" },
-  { label: "Seeds", href: "/lab", icon: "flask" },
+  { label: "Pieces", href: "/lab", icon: "sparkle" },
   { label: "Saved", href: "/account/saved", icon: "heart" },
   { label: "Studio", href: "https://quartifex.com", icon: "sparkle", external: true },
 ];

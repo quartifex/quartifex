@@ -1,0 +1,379 @@
+/* The pieces gallery: a featured panel, realm filters, and poster cards in realm groups. */
+
+.gallery {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(2.5rem, 5vw, 4.5rem);
+  margin-bottom: clamp(3rem, 6vw, 5rem);
+}
+
+.head {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  font-family: var(--font-dm-mono), var(--qx-font-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted, var(--qx-muted));
+}
+
+.title {
+  margin: 0;
+  font-family: var(--display, var(--qx-font-display));
+  font-size: clamp(2.75rem, 6vw, 5rem);
+  font-weight: 600;
+  line-height: 0.95;
+  letter-spacing: -0.035em;
+}
+
+.lede {
+  max-width: 54ch;
+  margin: 1rem 0 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+  color: var(--muted, var(--qx-muted));
+  text-wrap: pretty;
+}
+
+.filters {
+  min-width: 0;
+  min-inline-size: 0;
+  display: flex;
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0.25rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface, transparent);
+  box-shadow: var(--raise, none);
+}
+
+.filter {
+  position: relative;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.25rem;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-size: 0.875rem;
+  color: var(--muted, var(--qx-muted));
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.filter input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.filter:has(input:checked) {
+  background: var(--fg, var(--qx-fg));
+  color: var(--bg, var(--qx-bg));
+}
+
+.filter:has(input:focus-visible) {
+  outline: 2px solid var(--qx-teal, currentColor);
+  outline-offset: 2px;
+}
+
+/* Media: drawn poster underneath, captured still over it, loop over that. */
+
+.media {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--a);
+  isolation: isolate;
+}
+
+.drawn {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end start;
+  padding: 6%;
+  background:
+    radial-gradient(
+      60% 70% at 68% 42%,
+      color-mix(in oklab, var(--b) 70%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      35% 40% at 30% 70%,
+      color-mix(in oklab, var(--b) 30%, transparent),
+      transparent 70%
+    ),
+    var(--a);
+}
+
+.drawn span {
+  font-family: var(--display, var(--qx-font-display));
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: color-mix(in oklab, var(--b) 55%, white);
+  opacity: 0.35;
+}
+
+.poster,
+.loop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.loop {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+
+.loop[data-shown] {
+  opacity: 1;
+}
+
+/* Featured */
+
+.featured {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--r-xl, 24px);
+  background: #000;
+  color: #fff;
+}
+
+.featured .media {
+  aspect-ratio: 21 / 9;
+  min-height: 22rem;
+}
+
+.featured .media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, rgb(0 0 0 / 0.78), rgb(0 0 0 / 0) 55%),
+    linear-gradient(to right, rgb(0 0 0 / 0.45), rgb(0 0 0 / 0) 50%);
+}
+
+.featured .drawn span {
+  display: none;
+}
+
+/* Realms */
+
+.realm {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.realmHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.875rem;
+  border-bottom: 1px solid var(--qx-hairline, rgb(128 128 128 / 0.2));
+}
+
+.realmName {
+  margin: 0;
+  font-family: var(--display, var(--qx-font-display));
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.realmLine {
+  margin: 0;
+  color: var(--muted, var(--qx-muted));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  position: relative;
+  display: grid;
+  gap: 0.875rem;
+  align-content: start;
+}
+
+.card .media {
+  border-radius: var(--r-lg, 16px);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) inset;
+  transition: transform 260ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.card:hover .media,
+.card:focus-within .media {
+  transform: translateY(-3px);
+}
+
+.cardText {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  align-items: baseline;
+}
+
+.index {
+  font-family: var(--font-dm-mono), var(--qx-font-mono), monospace;
+  font-size: 0.6875rem;
+  color: var(--muted, var(--qx-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.name {
+  margin: 0;
+  font-family: var(--display, var(--qx-font-display));
+  font-size: 1.375rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.line {
+  grid-column: 2;
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  color: var(--muted, var(--qx-muted));
+  text-wrap: pretty;
+}
+
+/* The whole card opens the piece. */
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-lg, 16px);
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.card:has(.link:focus-visible) .media {
+  outline: 2px solid var(--qx-teal, currentColor);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card .media,
+  .open,
+  .loop {
+    transition: none;
+  }
+}
+
+.featuredCopy {
+  position: absolute;
+  inset: auto auto 0 0;
+  max-width: 40rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+}
+
+.featured .eyebrow {
+  color: rgb(255 255 255 / 0.7);
+}
+
+.featuredName {
+  margin: 0;
+  font-family: var(--display, var(--qx-font-display));
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+  font-weight: 600;
+  line-height: 0.92;
+  letter-spacing: -0.04em;
+}
+
+.featuredLine {
+  margin: 1rem 0 1.5rem;
+  font-size: 1.0625rem;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.82);
+  text-wrap: pretty;
+}
+
+.open {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  background: #fff;
+  color: #000;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 160ms ease;
+}
+
+.open:hover {
+  transform: translateY(-1px);
+}
+
+.open:active {
+  transform: scale(0.97);
+}
+
+.open:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+/* On wide screens the piece sits to the right and the words to the left of it. */
+@media (min-width: 900px) {
+  .featured .poster,
+  .featured .loop {
+    left: 22%;
+    width: 78%;
+    mask-image: linear-gradient(to right, transparent, #000 28%);
+  }
+}
+
+/* On narrow screens the words sit under the picture. */
+@media (max-width: 699px) {
+  .featured .media {
+    aspect-ratio: 16 / 10;
+    min-height: 0;
+  }
+
+  .featured .media::after {
+    background: linear-gradient(to top, #000, rgb(0 0 0 / 0) 40%);
+  }
+
+  .featuredCopy {
+    position: static;
+    padding: 1.25rem 1.25rem 1.5rem;
+  }
+}

@@ -10,10 +10,38 @@ const repoRoot = path.join(import.meta.dirname, "..", "..");
 // path and /fonts/* is proxied there. Public files win over this fallback rewrite.
 const fontOrigin = process.env.QX_FONT_ORIGIN;
 
+// The pieces were renamed on 30 Nov 2026; their old addresses keep working.
+const renamedPieces: [string, string][] = [
+  ["jugnu", "noctiluca"],
+  ["resham", "textus"],
+  ["dhuan", "fumarium"],
+  ["nadi", "alveus"],
+  ["shahar", "heliopolis"],
+  ["varsha", "pluviale"],
+  ["udaan", "vector"],
+  ["sangam", "antennae"],
+  ["krishnavivar", "horizon"],
+  ["sandhya", "vesper"],
+  ["prithvi", "terra-infirma"],
+  ["brahmand", "photokosmos"],
+  ["parvat", "montage"],
+  ["niyam", "lex-chaotica"],
+  ["nada", "nodus"],
+  ["syahi", "atramentum"],
+  ["lumorphism", "matterism"],
+];
+
 const config: NextConfig = {
   outputFileTracingRoot: repoRoot,
   turbopack: { root: repoRoot },
   reactStrictMode: true,
+  async redirects() {
+    return renamedPieces.map(([from, to]) => ({
+      source: `/pieces/${from}`,
+      destination: `/pieces/${to}`,
+      permanent: true,
+    }));
+  },
   async rewrites() {
     if (!fontOrigin) return [];
     return {
