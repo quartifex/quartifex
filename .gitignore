@@ -50,3 +50,6 @@ assets/fonts/
 
 # Generated assets for the Lab pieces (built by apps/lab/scripts/*-data.mjs, hosted outside git)
 apps/lab/public/pieces/
+
+# Working files from apps/lab scripts (downloads, raw captures)
+apps/lab/.cache/
