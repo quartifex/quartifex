@@ -15,7 +15,7 @@ const dmMono = DM_Mono({
 export const metadata: Metadata = {
   title: { default: "Quartifex Lab", template: "%s · Quartifex Lab" },
   description:
-    "Open-source libraries, proof sites and small experiments for cinematic, scroll-driven web launches.",
+    "Open-source libraries for cinematic, scroll-driven web launches, and phenomena: full-screen works that run live on the graphics card.",
 };
 
 // Dark on a first visit; the boot script (below) applies a saved choice before first paint.

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
-import { byKind, REPO } from "@/lib/catalog";
+import { byKind, isBuilt, REPO } from "@/lib/catalog";
 import { PIECES } from "@/lib/pieces";
 import type { Profile } from "@/lib/supabase/server";
 import styles from "./Shell.module.css";
@@ -20,15 +20,13 @@ export function Sidebar({ user, profile }: Props) {
       label: "Browse",
       items: [
         { href: "/", label: "Home", icon: "home" },
-        { href: "/?kind=lib", label: "Libraries", icon: "stack", count: byKind("lib").length },
-        { href: "/?kind=site", label: "Sites", icon: "window", count: byKind("site").length },
-        { href: "/lab", label: "Pieces", icon: "spark", count: PIECES.length },
         {
-          href: "/lab#experiments",
-          label: "Experiments",
-          icon: "flask",
-          count: byKind("lab").length,
+          href: "/?kind=lib",
+          label: "Libraries",
+          icon: "stack",
+          count: byKind("lib").filter(isBuilt).length,
         },
+        { href: "/lab", label: "Phenomena", icon: "spark", count: PIECES.length },
       ],
     },
     ...(user

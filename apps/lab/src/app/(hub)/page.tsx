@@ -2,25 +2,28 @@ import { Hub, type HubGroup } from "@/components/Hub";
 import { ItemCard } from "@/components/ItemCard";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { byKind, getIconSvg, isBuilt, KIND_LABEL, KIND_ORDER } from "@/lib/catalog";
+import { byKind, getIconSvg, isBuilt, KIND_LABEL } from "@/lib/catalog";
 import styles from "./page.module.css";
 
 type SearchParams = Promise<{ kind?: string; q?: string }>;
 
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
   const { kind = "all", q = "" } = await searchParams;
-  const groups: HubGroup[] = KIND_ORDER.map((k) => ({
+  // Only the finished libraries are shown; sites and unbuilt items stay out of the hub.
+  const groups: HubGroup[] = (["lib"] as const).map((k) => ({
     kind: k,
     label: KIND_LABEL[k],
-    entries: byKind(k).map((item) => ({
-      id: item.id,
-      built: isBuilt(item),
-      haystack: [item.id, item.name, item.category, item.description, item.label]
-        .filter((part) => part !== null)
-        .join(" ")
-        .toLowerCase(),
-      card: <ItemCard item={item} />,
-    })),
+    entries: byKind(k)
+      .filter(isBuilt)
+      .map((item) => ({
+        id: item.id,
+        built: isBuilt(item),
+        haystack: [item.id, item.name, item.category, item.description, item.label]
+          .filter((part) => part !== null)
+          .join(" ")
+          .toLowerCase(),
+        card: <ItemCard item={item} />,
+      })),
   }));
 
   const mosaic = byKind("lib").filter(isBuilt).slice(0, 9);
@@ -36,15 +39,15 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
             Cinematic launch kit, built in the open.
           </h1>
           <p className={styles.lede}>
-            Libraries for scroll-driven launches, the proof sites that use them, and small
-            experiments. Browse freely; sign in to save what you like and raise a ticket.
+            Libraries for scroll-driven launches, and the phenomena: full-screen works that run live
+            on your graphics card. Browse freely; sign in to save what you like and raise a ticket.
           </p>
           <div className={styles.cta}>
             <Button href="#catalog" cta>
-              Browse the catalog
+              Browse the libraries
             </Button>
             <Button href="/lab" variant="soft">
-              Open the Lab
+              See the phenomena
             </Button>
           </div>
         </div>

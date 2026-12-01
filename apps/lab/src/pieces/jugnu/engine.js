@@ -436,6 +436,7 @@ export async function createJugnu(canvas, options) {
   const uGrab = uniform(new THREE.Vector4(0, 0, 0, 0)); // grab point (local), weight
   const uGrabDelta = uniform(new THREE.Vector3());
   const uPoke = uniform(new THREE.Vector4(0, 0, 0, 0)); // poke point (local), strength
+  const uBurst = uniform(0); // one frame of outward kick: it puffs into dust, then gathers itself
 
   const deform = (r, partDepth, n, seed) => {
     const part = floor(partDepth);
@@ -542,7 +543,10 @@ export async function createJugnu(canvas, options) {
     const k = mix(float(260), float(60), uSoft);
     const c = mix(float(26), float(8), uSoft);
     const a = target.sub(p.xyz).mul(k).sub(v.xyz.mul(c));
-    const nv = v.xyz.add(a.mul(uDt));
+    // a puff: every grain is thrown outward, each a little differently, and the springs bring it home
+    const scatter = vec3(sin(s.mul(7.1)), sin(s.mul(3.3)).add(0.5), sin(s.mul(5.7))).mul(0.7);
+    const kick = n.xyz.add(scatter).mul(uBurst.mul(n.w.mul(0.9).add(0.35)));
+    const nv = v.xyz.add(a.mul(uDt)).add(kick);
     vel.element(i).assign(vec4(nv, 0));
     pos.element(i).assign(vec4(p.xyz.add(nv.mul(uDt)), 1));
   })().compute(N);
@@ -583,7 +587,20 @@ export async function createJugnu(canvas, options) {
     const n = nrm.toAttribute();
     const material = new THREE.SpriteNodeMaterial(additive);
     material.positionNode = p.xyz;
-    const twinkle = float(0.75).add(sin(uTime.mul(3).add(n.w.mul(80))).mul(0.25));
+    // most grains shimmer; a few glint like frost
+    const glint = step(0.955, n.w)
+      .mul(
+        pow(
+          sin(uTime.mul(2.4).add(n.w.mul(900)))
+            .mul(0.5)
+            .add(0.5),
+          10,
+        ),
+      )
+      .mul(7);
+    const twinkle = float(0.75)
+      .add(sin(uTime.mul(3).add(n.w.mul(80))).mul(0.25))
+      .add(glint);
     material.scaleNode = float(0.011).add(n.w.mul(0.008));
     const d = uv().sub(0.5);
     const shape = exp(dot(d, d).mul(-16));
@@ -738,6 +755,24 @@ export async function createJugnu(canvas, options) {
     mesh.count = 3;
     mesh.frustumCulled = false;
     scene.add(mesh);
+  }
+  // a lamp at its heart, beating with its breath
+  {
+    const material = new THREE.SpriteNodeMaterial(additive);
+    material.positionNode = vec3(uLean.x.mul(0.5), uLift.sub(0.12), 0);
+    material.scaleNode = float(3.4);
+    const d = uv().sub(0.5);
+    const beat = float(1).add(sin(uTime.mul(uBreathRate)).mul(0.2));
+    material.colorNode = vec4(
+      uBottom
+        .mul(exp(dot(d, d).mul(-26)).sub(0.0015).max(0))
+        .mul(0.09)
+        .mul(beat),
+      1,
+    );
+    const heart = new THREE.Sprite(material);
+    heart.frustumCulled = false;
+    scene.add(heart);
   }
   // a soft pool of light where it sits
   const uPool = uniform(1);
@@ -933,7 +968,7 @@ export async function createJugnu(canvas, options) {
   );
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 40);
-  camera.position.set(0, 0.25, 5.4);
+  camera.position.set(0, 0.25, 4.7);
   camera.lookAt(0, 0.05, 0);
 
   const Pipeline = THREE.RenderPipeline ?? THREE.PostProcessing;
@@ -983,8 +1018,9 @@ export async function createJugnu(canvas, options) {
     faceZ: 0.7,
     excited: 0,
     wave: 0,
+    burst: 0,
   };
-  let eyeSize = 1;
+  let eyeSize = 1.12;
   function setForm(name) {
     P.form = name;
     sample(name);
@@ -997,6 +1033,7 @@ export async function createJugnu(canvas, options) {
     S.faceY = f.y;
     S.faceZ = faceDepth(name, f.y + f.eyeY * 0.5);
     S.squashV -= 2.5; // it shakes itself into the new shape
+    S.burst = 2.2; // and comes apart on the way
   }
   function setPalette(name) {
     P.palette = name;
@@ -1056,6 +1093,7 @@ export async function createJugnu(canvas, options) {
       S.annoy += 0.34;
       S.idle = 0;
       chirp(S.annoy > 1 ? 260 : 620 + Math.random() * 200, 0.09);
+      if (S.annoy > 1) S.burst = 2.2; // a huff
     }
   }
   function onMove(e) {
@@ -1083,6 +1121,7 @@ export async function createJugnu(canvas, options) {
       // let go: it springs back and wobbles
       S.grabV.copy(S.grabDelta).multiplyScalar(-6);
       S.jig = Math.min(1, S.grabDelta.length() * 2);
+      S.burst = Math.max(S.burst, S.grabDelta.length() * 3);
     }
     S.grab = null;
     pressed = null;
@@ -1231,7 +1270,10 @@ export async function createJugnu(canvas, options) {
     const mood = chooseMood(dt);
     if (mood !== S.mood) {
       if (mood === "Excited" || mood === "Happy") emit(0, S.lift + 0.5, 0.4, 24);
-      if (mood === "Scared") chirp(1200, 0.08, 0.7);
+      if (mood === "Scared") {
+        chirp(1200, 0.08, 0.7);
+        S.burst = 1.6;
+      }
       S.mood = mood;
     }
     const M = MOODS[mood];
@@ -1276,6 +1318,19 @@ export async function createJugnu(canvas, options) {
     // a happy creature bounces a little on its own
     if (!reduced && S.face.bounce > 0.3 && S.lift <= 0 && Math.random() < dt * S.face.bounce * 0.9)
       hop(0.45 + S.face.bounce * 0.3);
+    // left to itself and content, it gives a small hop now and then (without counting as company)
+    if (
+      !reduced &&
+      !pointer &&
+      mood === "Happy" &&
+      S.lift <= 0 &&
+      !(S.hopPending > 0) &&
+      Math.random() < dt * 0.09
+    ) {
+      S.squashV -= 1.8;
+      S.hopPending = 0.12;
+      S.hopPower = 0.55;
+    }
     if (S.lift > 0 || S.liftV > 0) {
       S.liftV -= 9.8 * dt;
       S.lift += S.liftV * dt;
@@ -1284,6 +1339,7 @@ export async function createJugnu(canvas, options) {
         // landing: squash and wobble
         S.squashV -= Math.abs(S.liftV) * 1.4;
         S.jig = Math.min(1, S.jig + Math.abs(S.liftV) * 0.25);
+        S.burst = Math.max(S.burst, Math.abs(S.liftV) * 0.22);
         S.liftV = 0;
         emit(0, 0.02 + FLOOR, 0.3, 10);
       }
@@ -1318,6 +1374,8 @@ export async function createJugnu(canvas, options) {
     if (!S.grab) uGrab.value.w = S.grabDelta.length() > 0.002 ? 1 : 0;
     uGrabDelta.value.copy(S.grabDelta);
     uPoke.value.set(S.pokeAt.x, S.pokeAt.y, 0, S.poke);
+    uBurst.value = reduced ? 0 : S.burst;
+    S.burst = 0;
     renderer.compute(update);
     renderer.compute(sparks);
     // sparkles while it is petted
@@ -1390,7 +1448,7 @@ export async function createJugnu(canvas, options) {
         min: 0.6,
         max: 1.6,
         step: 0.01,
-        value: 1,
+        value: 1.12,
       },
       { type: "range", key: "glow", label: "Glow", min: 0, max: 2, step: 0.01, value: 0.8 },
       { type: "range", key: "fuzz", label: "Fuzz", min: 0, max: 1.5, step: 0.01, value: 0.35 },
@@ -1400,6 +1458,7 @@ export async function createJugnu(canvas, options) {
       { type: "toggle", key: "reflection", label: "Floor reflection", value: true },
       { type: "range", key: "grain", label: "Film grain", min: 0, max: 2, step: 0.01, value: 1 },
       { type: "action", key: "hop", label: "Hop" },
+      { type: "action", key: "poof", label: "Poof" },
       { type: "action", key: "hello", label: "Say hello" },
     ],
     set(key, value) {
@@ -1421,7 +1480,12 @@ export async function createJugnu(canvas, options) {
       else if (key === "reflection") uReflect.value = value ? 1 : 0;
       else if (key === "grain") uGrain.value = value;
       else if (key === "hop") hop(1);
-      else if (key === "hello") {
+      else if (key === "poof") {
+        S.burst = 5.5;
+        S.squashV -= 1;
+        S.idle = 0;
+        chirp(340, 0.16, 2.2);
+      } else if (key === "hello") {
         S.excited = 1;
         S.idle = 0;
         if (S.mood === "Asleep") wake();

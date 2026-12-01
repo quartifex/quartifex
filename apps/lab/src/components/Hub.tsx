@@ -35,6 +35,9 @@ export function Hub({
   const [status, setStatus] = useState<Status>("all");
   const [query, setQuery] = useState(initialQuery);
   const searchId = useId();
+  // Filters appear only when there is something to choose between.
+  const all = groups.flatMap((group) => group.entries);
+  const mixed = all.some((entry) => entry.built) && all.some((entry) => !entry.built);
 
   const visible = useMemo(() => {
     const needle = query.trim().toLowerCase();
@@ -56,34 +59,38 @@ export function Hub({
   return (
     <>
       <search className={styles.filters}>
-        <fieldset className={styles.set}>
-          <legend className="visually-hidden">Kind</legend>
-          {[{ kind: "all", label: "All" }, ...groups].map((option) => (
-            <button
-              key={option.kind}
-              type="button"
-              className={styles.option}
-              aria-pressed={kind === option.kind}
-              onClick={() => setKind(option.kind)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </fieldset>
-        <fieldset className={styles.set}>
-          <legend className="visually-hidden">Status</legend>
-          {STATUSES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              className={styles.option}
-              aria-pressed={status === option.value}
-              onClick={() => setStatus(option.value)}
-            >
-              {option.label}
-            </button>
-          ))}
-        </fieldset>
+        {groups.length > 1 && (
+          <fieldset className={styles.set}>
+            <legend className="visually-hidden">Kind</legend>
+            {[{ kind: "all", label: "All" }, ...groups].map((option) => (
+              <button
+                key={option.kind}
+                type="button"
+                className={styles.option}
+                aria-pressed={kind === option.kind}
+                onClick={() => setKind(option.kind)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </fieldset>
+        )}
+        {mixed && (
+          <fieldset className={styles.set}>
+            <legend className="visually-hidden">Status</legend>
+            {STATUSES.map((option) => (
+              <button
+                key={option.value}
+                type="button"
+                className={styles.option}
+                aria-pressed={status === option.value}
+                onClick={() => setStatus(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </fieldset>
+        )}
         <div className={styles.search}>
           <label htmlFor={searchId} className="visually-hidden">
             Search the catalog

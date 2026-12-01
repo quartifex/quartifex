@@ -92,7 +92,7 @@ function Featured({ still }: { still: boolean }) {
     <section className={styles.featured} aria-labelledby="featured-name">
       <Media piece={FEATURED} playing={!still} eager />
       <div className={styles.featuredCopy}>
-        <p className={styles.eyebrow}>Newest piece · {realm?.name}</p>
+        <p className={styles.eyebrow}>Newest · {realm?.name}</p>
         <h2 id="featured-name" className={styles.featuredName}>
           {FEATURED.name}
         </h2>
@@ -141,7 +141,7 @@ export function PiecesGallery() {
       <header className={styles.head}>
         <div>
           <p className={styles.eyebrow}>Quartifex Lab · Personal Concepts</p>
-          <h1 className={styles.title}>Pieces</h1>
+          <h1 className={styles.title}>Phenomena</h1>
           <p className={styles.lede}>
             {PIECES.length} works, one idea each, made to be played with. Every one runs live in
             your browser on the graphics card; open one and it fills the screen.
