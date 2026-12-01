@@ -15,6 +15,14 @@ const CLIP_MS = Number(process.env.CLIP_MS ?? 6000);
 const VIEW = { width: 1600, height: 1000 };
 
 const ALL = [
+  "eremos",
+  "silva",
+  "formica",
+  "ferrum",
+  "fractura",
+  "logusma",
+  "prisma",
+  "latrunculi",
   "punctum",
   "abyssus",
   "unda",
@@ -42,6 +50,10 @@ const ALL = [
 
 // A nudge for pieces that start still or wait for a click.
 const BEFORE = {
+  fractura: async (page) => {
+    await page.waitForTimeout(2500);
+    await page.mouse.click(VIEW.width * 0.52, VIEW.height * 0.5);
+  },
   photokosmos: async (page) => {
     await page.waitForTimeout(2500);
     await page.mouse.click(VIEW.width * 0.5, VIEW.height * 0.45);

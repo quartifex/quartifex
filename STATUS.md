@@ -929,3 +929,5 @@ the Lab seeds or sit beside them?
 - 2026-12-01: Hub trimmed (Phenomena, built libraries only, no sites or experiments), pointer fix for bare routes, Noctiluca improved. `pnpm check` green; seen on Nitesh's GPU.
 
 - 2026-12-01: Punctum, Abyssus, Unda, Morphe, Physarum, Trias built; `pnpm check` green; filmed on Nitesh's GPU. Controls of the new six not yet tried by hand.
+
+- 2026-12-01: Eremos, Silva, Formica, Ferrum, Fractura, Logusma, Prisma, Latrunculi built; `pnpm check` green; filmed on Nitesh's GPU. 31 phenomena in the gallery. Controls of the new ones not tried by hand; Silva's poster is plain.

@@ -24,6 +24,62 @@ export const REALMS: { id: Realm; name: string; line: string }[] = [
 /** Newest first. The first is featured at the top of the Lab. */
 export const PIECES: Piece[] = [
   {
+    slug: "eremos",
+    name: "Eremos",
+    line: "A sea of dunes that marches with a wind you steer.",
+    realm: "terra",
+    hues: ["#3a1c0c", "#e9a25c"],
+  },
+  {
+    slug: "silva",
+    name: "Silva",
+    line: "A forest that grows, burns and regrows from its own ash.",
+    realm: "terra",
+    hues: ["#0c1a08", "#ff7a1a"],
+  },
+  {
+    slug: "formica",
+    name: "Formica",
+    line: "An ant colony laying scent trails from the nest to food.",
+    realm: "anima",
+    hues: ["#6b5a3c", "#3a2410"],
+  },
+  {
+    slug: "ferrum",
+    name: "Ferrum",
+    line: "Ferrofluid rising into a crown of spikes under a magnet you move.",
+    realm: "materia",
+    hues: ["#020203", "#b9c4d6"],
+  },
+  {
+    slug: "fractura",
+    name: "Fractura",
+    line: "A porcelain plate that shatters in slow motion and mends with seams of gold.",
+    realm: "materia",
+    hues: ["#1f1d1b", "#e9eaee"],
+  },
+  {
+    slug: "logusma",
+    name: "Logusma",
+    line: "Words you type, gathered from grains, then let go as sand, smoke or water.",
+    realm: "materia",
+    hues: ["#0c0806", "#d9a45c"],
+  },
+  {
+    slug: "prisma",
+    name: "Prisma",
+    line: "A solid of clear glass that splits white light into every colour.",
+    realm: "materia",
+    hues: ["#d9dad4", "#7d6bff"],
+  },
+  {
+    slug: "latrunculi",
+    name: "Latrunculi",
+    line: "Chessmen turned in liquid metal, alone under studio lights.",
+    realm: "materia",
+    hues: ["#020203", "#dfe6f2"],
+  },
+  {
     slug: "punctum",
     name: "Punctum",
     line: "A sphere drawn only in points, its skin folding like cloth in slow water.",
