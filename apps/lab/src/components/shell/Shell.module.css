@@ -343,3 +343,49 @@
     display: none;
   }
 }
+
+/* tablets: the sidebar lies across the top, so its foot becomes one row */
+@media (max-width: 900px) {
+  .sidebar {
+    gap: 12px;
+  }
+
+  .sideBottom {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+
+  .signIn {
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+  }
+}
+
+/* phones: one slim bar with the logo, settings and sign in; the rest is in the tab bar */
+@media (max-width: 640px) {
+  .sidebar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+  }
+
+  .search,
+  .helpLink {
+    display: none;
+  }
+
+  .utility {
+    padding-left: 0;
+  }
+
+  .sideBottom {
+    grid-template-columns: auto auto;
+    gap: 8px;
+  }
+
+  .signIn > :nth-child(2) {
+    display: none;
+  }
+}

@@ -210,7 +210,7 @@
 
 .grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
   gap: clamp(1rem, 2vw, 1.75rem);
   margin: 0;
   padding: 0;
@@ -351,16 +351,6 @@
   outline-offset: 3px;
 }
 
-/* On wide screens the piece sits to the right and the words to the left of it. */
-@media (min-width: 900px) {
-  .featured .poster,
-  .featured .loop {
-    left: 22%;
-    width: 78%;
-    mask-image: linear-gradient(to right, transparent, #000 28%);
-  }
-}
-
 /* On narrow screens the words sit under the picture. */
 @media (max-width: 699px) {
   .featured .media {
@@ -375,5 +365,13 @@
   .featuredCopy {
     position: static;
     padding: 1.25rem 1.25rem 1.5rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .filter {
+    min-height: 2rem;
+    padding: 0 0.7rem;
+    font-size: 0.8125rem;
   }
 }
