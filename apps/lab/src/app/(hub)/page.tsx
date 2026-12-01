@@ -39,15 +39,15 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
             Cinematic launch kit, built in the open.
           </h1>
           <p className={styles.lede}>
-            Libraries for scroll-driven launches, and the phenomena: full-screen works that run live
-            on your graphics card. Browse freely; sign in to save what you like and raise a ticket.
+            Libraries for scroll-driven launches, and Artifex: full-screen works that run live on
+            your graphics card. Browse freely; sign in to save what you like and raise a ticket.
           </p>
           <div className={styles.cta}>
             <Button href="#catalog" cta>
               Browse the libraries
             </Button>
             <Button href="/lab" variant="soft">
-              See the phenomena
+              See Artifex
             </Button>
           </div>
         </div>

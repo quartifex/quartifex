@@ -26,7 +26,7 @@ export function Sidebar({ user, profile }: Props) {
           icon: "stack",
           count: byKind("lib").filter(isBuilt).length,
         },
-        { href: "/lab", label: "Phenomena", icon: "spark", count: PIECES.length },
+        { href: "/lab", label: "Artifex", icon: "spark", count: PIECES.length },
       ],
     },
     ...(user

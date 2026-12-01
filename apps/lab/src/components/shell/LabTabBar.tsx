@@ -13,7 +13,7 @@ type Tab = { label: string; href: string; icon: IconName; external?: boolean };
 const TABS: readonly Tab[] = [
   { label: "Home", href: "/", icon: "home" },
   { label: "Libraries", href: "/?kind=lib", icon: "grid" },
-  { label: "Phenomena", href: "/lab", icon: "sparkle" },
+  { label: "Artifex", href: "/lab", icon: "sparkle" },
   { label: "Saved", href: "/account/saved", icon: "heart" },
   { label: "Studio", href: "https://quartifex.com", icon: "sparkle", external: true },
 ];

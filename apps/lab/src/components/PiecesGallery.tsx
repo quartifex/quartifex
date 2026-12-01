@@ -141,7 +141,7 @@ export function PiecesGallery() {
       <header className={styles.head}>
         <div>
           <p className={styles.eyebrow}>Quartifex Lab · Personal Concepts</p>
-          <h1 className={styles.title}>Phenomena</h1>
+          <h1 className={styles.title}>Artifex</h1>
           <p className={styles.lede}>
             {PIECES.length} works, one idea each, made to be played with. Every one runs live in
             your browser on the graphics card; open one and it fills the screen.
