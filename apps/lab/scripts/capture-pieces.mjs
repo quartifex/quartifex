@@ -15,6 +15,12 @@ const CLIP_MS = Number(process.env.CLIP_MS ?? 6000);
 const VIEW = { width: 1600, height: 1000 };
 
 const ALL = [
+  "punctum",
+  "abyssus",
+  "unda",
+  "morphe",
+  "physarum",
+  "trias",
   "noctiluca",
   "textus",
   "matterism",

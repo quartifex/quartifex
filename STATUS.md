@@ -927,3 +927,5 @@ the Lab seeds or sit beside them?
 - 2026-11-30: Lab rebuilt around the pieces and the pieces renamed (see DECISIONS). `pnpm check` green. Posters captured for all 17 on Nitesh's machine, not hosted, so a deploy shows drawn posters until NEXT_PUBLIC_LAB_MEDIA points at a host. Checked at 1440 wide and on a 390 px phone.
 
 - 2026-12-01: Hub trimmed (Phenomena, built libraries only, no sites or experiments), pointer fix for bare routes, Noctiluca improved. `pnpm check` green; seen on Nitesh's GPU.
+
+- 2026-12-01: Punctum, Abyssus, Unda, Morphe, Physarum, Trias built; `pnpm check` green; filmed on Nitesh's GPU. Controls of the new six not yet tried by hand.

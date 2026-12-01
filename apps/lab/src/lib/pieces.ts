@@ -24,6 +24,48 @@ export const REALMS: { id: Realm; name: string; line: string }[] = [
 /** Newest first. The first is featured at the top of the Lab. */
 export const PIECES: Piece[] = [
   {
+    slug: "punctum",
+    name: "Punctum",
+    line: "A sphere drawn only in points, its skin folding like cloth in slow water.",
+    realm: "materia",
+    hues: ["#02030a", "#4aa8ff"],
+  },
+  {
+    slug: "abyssus",
+    name: "Abyssus",
+    line: "An endless fall through a fractal of spheres folded into spheres.",
+    realm: "materia",
+    hues: ["#120608", "#ff8a3d"],
+  },
+  {
+    slug: "unda",
+    name: "Unda",
+    line: "A ripple tank: waves from points, meeting, cancelling and bending through slits.",
+    realm: "materia",
+    hues: ["#02101c", "#33bfe8"],
+  },
+  {
+    slug: "morphe",
+    name: "Morphe",
+    line: "Spots and stripes growing on skin, from leopard to zebra, by Turing's rule.",
+    realm: "anima",
+    hues: ["#3a2408", "#e0a04c"],
+  },
+  {
+    slug: "physarum",
+    name: "Physarum",
+    line: "Slime mould: a quarter of a million particles finding the shortest roads between crumbs.",
+    realm: "anima",
+    hues: ["#0a0700", "#ffe04a"],
+  },
+  {
+    slug: "trias",
+    name: "Trias",
+    line: "Three suns bound by gravity, in a dance that never repeats.",
+    realm: "caelum",
+    hues: ["#03040a", "#ffb347"],
+  },
+  {
     slug: "noctiluca",
     name: "Noctiluca",
     was: "jugnu",
