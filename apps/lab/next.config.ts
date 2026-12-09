@@ -10,6 +10,14 @@ const repoRoot = path.join(import.meta.dirname, "..", "..");
 // path and /fonts/* is proxied there. Public files win over this fallback rewrite.
 const fontOrigin = process.env.QX_FONT_ORIGIN;
 
+const SITE = "https://lab.quartifex.com";
+/** Vercel addresses that serve the production build; search should only ever see SITE. */
+const DUPLICATE_HOSTS = [
+  "quartifex.vercel.app",
+  "lab-quartifex.vercel.app",
+  "lab-git-main-quartifex.vercel.app",
+];
+
 // The pieces were renamed on 30 Nov 2026; their old addresses keep working.
 const renamedPieces: [string, string][] = [
   ["jugnu", "noctiluca"],
@@ -36,11 +44,19 @@ const config: NextConfig = {
   turbopack: { root: repoRoot },
   reactStrictMode: true,
   async redirects() {
-    return renamedPieces.map(([from, to]) => ({
-      source: `/pieces/${from}`,
-      destination: `/pieces/${to}`,
-      permanent: true,
-    }));
+    return [
+      ...DUPLICATE_HOSTS.map((host) => ({
+        source: "/:path*",
+        has: [{ type: "host" as const, value: host }],
+        destination: `${SITE}/:path*`,
+        permanent: true,
+      })),
+      ...renamedPieces.map(([from, to]) => ({
+        source: `/pieces/${from}`,
+        destination: `/pieces/${to}`,
+        permanent: true,
+      })),
+    ];
   },
   async rewrites() {
     if (!fontOrigin) return [];

@@ -12,7 +12,13 @@ const dmMono = DM_Mono({
   display: "swap",
 });
 
+const SITE = "https://lab.quartifex.com";
+const LIVE = process.env.VERCEL_ENV === "production";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(SITE),
+  robots: LIVE ? { index: true, follow: true } : { index: false, follow: false },
+  openGraph: { siteName: "Quartifex Lab", type: "website", locale: "en_GB" },
   title: { default: "Quartifex Lab", template: "%s · Quartifex Lab" },
   description:
     "Open-source libraries for cinematic, scroll-driven web launches, and phenomena: full-screen works that run live on the graphics card.",
