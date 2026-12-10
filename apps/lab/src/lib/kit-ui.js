@@ -1133,6 +1133,22 @@ export function initKitUi() {
       else curBox.removeAttribute("data-ok");
     }
   }
+  // The hub's layout is rebuilt after a visit to a full-screen piece, with new cursor elements.
+  // Take those up: otherwise the old, detached ones are moved while the system pointer stays hidden.
+  function adopt() {
+    var next = $("#cur"),
+      nextIn = $("#curIn");
+    if (!next || !nextIn) return false;
+    nextIn.innerHTML = curIn.innerHTML;
+    if (cur.dataset.s) next.dataset.s = cur.dataset.s;
+    cur = next;
+    curIn = nextIn;
+    tipEl = $("#curtip");
+    tipTxt = $("#curTipText");
+    fingers = $(".cs-hand .f", curIn);
+    lastT = null;
+    return true;
+  }
   function note(e) {
     if (e.pointerType === "touch") {
       lastTouchAt = performance.now();
@@ -1147,6 +1163,10 @@ export function initKitUi() {
       seen = true;
       pmx = tx = mx;
       pmy = ty = my;
+    }
+    if (!cur.isConnected && !adopt()) {
+      root.removeAttribute("data-cursor-live");
+      return;
     }
     cur.style.opacity = 1;
     if (!root.hasAttribute("data-cursor-live")) root.setAttribute("data-cursor-live", "");

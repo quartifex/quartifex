@@ -386,7 +386,7 @@ export async function createSandhya(canvas, options) {
   const cellX = instancedArray(G * G * G, "int").toAtomic();
   const cellY = instancedArray(G * G * G, "int").toAtomic();
   const cellZ = instancedArray(G * G * G, "int").toAtomic();
-  const roost = new THREE.Vector3(-100, 140, -540);
+  const roost = new THREE.Vector3(-190, 125, -540);
   {
     const p = pos.value.array;
     const v = vel.value.array;
@@ -400,8 +400,9 @@ export async function createSandhya(canvas, options) {
         y = r() * 2 - 1;
         z = r() * 2 - 1;
       } while (x * x + y * y + z * z > 1);
-      p.set([roost.x + x * 95, roost.y + y * 38, roost.z + z * 95, 0], i * 4);
-      v.set([10 + r() * 3, (r() - 0.5) * 2, 6 + r() * 3, 0], i * 4);
+      p.set([roost.x + x * 80, roost.y + y * 55, roost.z + z * 80, 0], i * 4);
+      // already turning about the roost, not all flying one way out of the picture
+      v.set([-z * 11 + (r() - 0.5) * 3, (r() - 0.5) * 3, x * 11 + (r() - 0.5) * 3, 0], i * 4);
     }
     pos.value.needsUpdate = true;
     vel.value.needsUpdate = true;
@@ -503,7 +504,9 @@ export async function createSandhya(canvas, options) {
       // the roost holds them, gently, unless they stray
       const home = uRoost.sub(p);
       const far = length(home);
-      push.addAssign(home.div(max(far, 1)).mul(smoothstep(50, 170, far).mul(20)));
+      push.addAssign(home.div(max(far, 1)).mul(smoothstep(40, 150, far).mul(34)));
+      // and a soft ceiling, so a scare does not send them out of the top of the picture
+      push.addAssign(vec3(0, max(p.y.sub(uRoost.y.add(95)), 0).mul(-0.6), 0));
       // the shape keeps changing: a slow, swirling field drifting through the flock
       push.addAssign(
         mx_noise_vec3(
@@ -521,7 +524,7 @@ export async function createSandhya(canvas, options) {
         away
           .div(max(gap, 0.5))
           .mul(fear.mul(fear).mul(80))
-          .add(vec3(0, fear.mul(14), 0)),
+          .add(vec3(0, fear.mul(4), 0)),
       );
       // and the sea
       push.addAssign(vec3(0, max(float(30).sub(p.y), 0).mul(1.6), 0));
@@ -851,9 +854,9 @@ export async function createSandhya(canvas, options) {
 
     // the roost drifts about the sky ahead
     roost.set(
-      -100 + Math.sin(clock * 0.045) * 200,
-      140 + Math.sin(clock * 0.07) * 40,
-      -560 + Math.cos(clock * 0.037) * 140,
+      -190 + Math.sin(clock * 0.045) * 110,
+      125 + Math.sin(clock * 0.07) * 30,
+      -560 + Math.cos(clock * 0.037) * 100,
     );
     uRoost.value.copy(roost);
 

@@ -21,8 +21,26 @@ export const REALMS: { id: Realm; name: string; line: string }[] = [
   { id: "materia", name: "Materia", line: "Matter, ink, thread and law" },
 ];
 
-/** Newest first. The first is featured at the top of the Lab. */
-export const PIECES: Piece[] = [
+// Held back from the gallery for now. Their pages still open at /pieces/<slug>.
+// To be improved, then shown again: ferrum, photokosmos, logusma, latrunculi, trias.
+const HELD = new Set([
+  "noctiluca",
+  "formica",
+  "silva",
+  "morphe",
+  "nodus",
+  "punctum",
+  "abyssus",
+  "physarum",
+  "ferrum",
+  "photokosmos",
+  "logusma",
+  "latrunculi",
+  "trias",
+]);
+
+/** Every piece, newest first. */
+const ALL: Piece[] = [
   {
     slug: "eremos",
     name: "Eremos",
@@ -257,6 +275,9 @@ export const PIECES: Piece[] = [
     hues: ["#f3efe6", "#1d2a4a"],
   },
 ];
+
+/** The pieces the gallery shows, newest first. The first is featured at the top of the Lab. */
+export const PIECES: Piece[] = ALL.filter((piece) => !HELD.has(piece.slug));
 
 export const FEATURED: Piece = PIECES[0] as Piece;
 

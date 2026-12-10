@@ -20,7 +20,7 @@ const MOSAIC = [
   "textus",
   "prisma",
   "vesper",
-  "latrunculi",
+  "atramentum",
   "heliopolis",
   "antennae",
   "fumarium",
