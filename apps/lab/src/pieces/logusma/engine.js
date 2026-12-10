@@ -24,7 +24,7 @@ void main(){
   } else if (uMode < 0.5){
     // sand: it falls, and heaps where it lands
     v.y -= 2.4*uDt; v.x += (hash(p*91.0 + uTime) - 0.5)*1.2*uDt; v *= exp(-uDt*0.2);
-    float ground = -0.93 + rnd*0.05 + 0.1*exp(-p.x*p.x*1.5)*rnd;
+    float ground = -0.96 + rnd*rnd*(0.16 + 0.07*sin(p.x*2.3 + 1.0) + 0.04*sin(p.x*6.1));
     if (p.y < ground){ p.y = ground; v = vec2(0.0); }
   } else if (uMode < 1.5){
     // smoke: it rises and curls
@@ -45,25 +45,36 @@ void main(){
 }`;
 const DOT_VS = `#version 300 es
 precision highp float;
-uniform sampler2D uS;
-uniform float uN, uAspect, uSize;
+uniform sampler2D uS, uTg;
+uniform float uN, uAspect, uSize, uTime;
 out float vSpeed;
+out float vRnd;
+out float vGlint;
 void main(){
   ivec2 id = ivec2(gl_VertexID % int(uN), gl_VertexID / int(uN));
   vec4 s = texelFetch(uS, id, 0);
   vSpeed = length(s.zw);
+  vRnd = texelFetch(uTg, id, 0).z;
+  // a few grains in every hundred catch the light, and wink as they turn
+  float spark = fract(vRnd*91.7);
+  vGlint = step(0.965, spark)*(0.5 + 0.5*sin(uTime*(2.0 + spark*5.0) + vRnd*40.0));
   gl_Position = vec4(s.x/uAspect, s.y, 0.0, 1.0);
-  gl_PointSize = uSize;
+  gl_PointSize = uSize*(0.75 + 0.6*vRnd + vGlint*1.2);
 }`;
 const DOT_FS = `#version 300 es
 precision highp float;
 in float vSpeed;
-uniform vec3 uCol; uniform float uSoft;
+in float vRnd;
+in float vGlint;
+uniform vec3 uCol, uHot; uniform float uSoft, uSpark;
 out vec4 o;
 void main(){
   float d = length(gl_PointCoord - 0.5)*2.0;
   float a = mix(smoothstep(1.0, 0.5, d), exp(-d*d*3.0)*0.5, uSoft);
-  o = vec4(uCol*(0.75 + min(vSpeed, 1.5)*0.3)*a, 1.0);
+  // no two grains the same shade; the quick ones run brighter
+  vec3 col = mix(uCol*0.55, uHot, vRnd*vRnd)*(0.8 + min(vSpeed, 1.5)*0.35);
+  col += vec3(1.0, 0.95, 0.85)*vGlint*uSpark;
+  o = vec4(col*a, 1.0);
 }`;
 const BACK_FS = `#version 300 es
 precision highp float;
@@ -72,11 +83,32 @@ uniform vec3 uBg;
 void main(){ vec2 c = vUv - 0.5; o = vec4(uBg*(1.4 - 1.6*dot(c, c)), 1.0); }`;
 
 const MATTER = {
-  Sand: { col: [0.5, 0.36, 0.2], bg: [0.05, 0.035, 0.02], soft: 0, size: 1.5 },
-  Smoke: { col: [0.2, 0.22, 0.26], bg: [0.015, 0.016, 0.02], soft: 1, size: 5 },
-  Water: { col: [0.1, 0.3, 0.55], bg: [0.008, 0.02, 0.04], soft: 0.4, size: 2.4 },
+  Sand: {
+    col: [0.62, 0.42, 0.2],
+    hot: [1.0, 0.82, 0.5],
+    bg: [0.05, 0.035, 0.02],
+    soft: 0,
+    size: 2,
+    spark: 1.4,
+  },
+  Smoke: {
+    col: [0.2, 0.22, 0.26],
+    hot: [0.34, 0.36, 0.42],
+    bg: [0.015, 0.016, 0.02],
+    soft: 1,
+    size: 5,
+    spark: 0,
+  },
+  Water: {
+    col: [0.08, 0.28, 0.55],
+    hot: [0.35, 0.7, 1.0],
+    bg: [0.008, 0.02, 0.04],
+    soft: 0.4,
+    size: 2.6,
+    spark: 0.8,
+  },
 };
-const WORDS = ["LOGUSMA", "QUARTIFEX", "PHENOMENA", "HELLO"];
+const WORDS = ["LOGUSMA", "QUARTIFEX", "ARTIFEX", "HELLO"];
 
 export function createLogusma(canvas, options) {
   const g = setup(canvas, { float: true });
@@ -111,10 +143,10 @@ export function createLogusma(canvas, options) {
     x.textAlign = "center";
     x.textBaseline = "middle";
     let size = 300;
-    x.font = `700 ${size}px system-ui, "Segoe UI", Helvetica, Arial, sans-serif`;
+    x.font = `600 ${size}px Georgia, "Times New Roman", serif`;
     const wide = x.measureText(text || " ").width;
     if (wide > W * 0.94) size = Math.floor((size * W * 0.94) / wide);
-    x.font = `700 ${size}px system-ui, "Segoe UI", Helvetica, Arial, sans-serif`;
+    x.font = `600 ${size}px Georgia, "Times New Roman", serif`;
     x.fillText(text, W / 2, H / 2);
     const px = x.getImageData(0, 0, W, H).data;
     const inked = [];
@@ -178,10 +210,10 @@ export function createLogusma(canvas, options) {
       t += dt;
       since += dt;
       if (P.auto && !options.reducedMotion) {
-        if (!free && since > 4.5) {
+        if (!free && since > 7) {
           free = 1;
           since = 0;
-        } else if (free && since > 6) gather();
+        } else if (free && since > 4.5) gather();
       }
       const m = MATTER[P.matter];
       gl.disable(gl.BLEND);
@@ -211,7 +243,11 @@ export function createLogusma(canvas, options) {
         uAspect: aspect,
         uSize: Math.max(1.5, m.size * (canvas.height / 900)),
         uCol: m.col,
+        uHot: m.hot,
         uSoft: m.soft,
+        uSpark: m.spark,
+        uTg: targets,
+        uTime: t,
       });
       gl.drawArrays(gl.POINTS, 0, N * N);
       gl.disable(gl.BLEND);

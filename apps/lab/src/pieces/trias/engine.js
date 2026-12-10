@@ -1,5 +1,6 @@
 // Trias: three suns bound by gravity. Two bodies trace an ellipse for ever; add a third and the
-// dance never repeats. WebGL 2 for the light; the orbits are integrated on the CPU.
+// dance never repeats. WebGL 2 for the light; the orbits are integrated on the CPU. Under them
+// lies a grid, pulled in towards each sun the way mass is said to bend space.
 import { QUAD_VS, setup } from "../gl.js";
 
 const FADE_FS = `#version 300 es
@@ -22,13 +23,31 @@ void main(){
 const SHOW_FS = `#version 300 es
 precision highp float;
 in vec2 vUv; out vec4 o;
-uniform sampler2D uT; uniform vec2 uRes;
+uniform sampler2D uT; uniform vec2 uRes, uSpan;
+uniform float uB[6];
+uniform float uGrid;
 float hash(vec2 p){ p = fract(p*vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x*p.y); }
 void main(){
   vec3 c = texture(uT, vUv).rgb;
   vec2 g = floor(vUv*uRes/3.0);
   float star = step(0.9975, hash(g)) * (0.25 + 0.75*hash(g + 7.0));
-  vec3 col = vec3(0.008, 0.01, 0.022) + star*vec3(0.7, 0.8, 1.0)*0.5 + (1.0 - exp(-c*1.4));
+  // the fabric the suns lie in: a grid drawn where space would be, pulled in towards each mass
+  vec2 w = (vUv*2.0 - 1.0)*uSpan;
+  vec2 u = w;
+  float depth = 0.0;
+  for (int i = 0; i < 3; i++){
+    vec2 d = w - vec2(uB[i*2], uB[i*2 + 1]);
+    float r2 = dot(d, d) + 0.09;
+    u -= d*0.075/r2;
+    depth += 0.09/r2;
+  }
+  vec2 cell = abs(fract(u*3.0) - 0.5);
+  float fine = max(fwidth(u.x), fwidth(u.y))*3.0;
+  float line = 1.0 - smoothstep(0.0, fine*1.6 + 0.004, 0.5 - max(cell.x, cell.y));
+  float well = min(depth, 3.0);
+  vec3 grid = mix(vec3(0.09, 0.13, 0.26), vec3(0.3, 0.48, 1.0), min(well*0.6, 1.0))*line*(0.55 + well*0.7)*uGrid;
+  grid *= smoothstep(1.25, 0.55, length(w/uSpan));
+  vec3 col = vec3(0.006, 0.008, 0.018) + vec3(0.01, 0.014, 0.035)*well*uGrid + grid + star*vec3(0.7, 0.8, 1.0)*0.5 + (1.0 - exp(-c*1.4));
   vec2 q = vUv - 0.5;
   col *= 1.0 - 0.6*dot(q, q);
   o = vec4(col, 1.0);
@@ -47,7 +66,7 @@ export function createTrias(canvas, options) {
   const fade = g.program(FADE_FS, QUAD_VS);
   const dot = g.program(DOT_FS, DOT_VS);
   const show = g.program(SHOW_FS);
-  const P = { dance: "Figure of eight", speed: 1, trail: 6 };
+  const P = { dance: "Figure of eight", speed: 1, trail: 12, grid: true };
   let trail = null;
   let bodies = [];
   let age = 0;
@@ -174,16 +193,24 @@ export function createTrias(canvas, options) {
         }
         left -= h;
         age += h;
-        plot(3 * px, 0, 0.4);
+        plot(3.5 * px, 0, 0.45);
       }
       trail.swap();
       g.into(null);
       gl.disable(gl.BLEND);
-      show.use({ uT: trail.read.tex, uRes: [canvas.width, canvas.height] });
+      const aspect = canvas.width / canvas.height;
+      show.use({
+        uT: trail.read.tex,
+        uRes: [canvas.width, canvas.height],
+        uSpan: [VIEW * Math.max(aspect, 1), VIEW / Math.min(aspect, 1)],
+        uB: bodies.flatMap((b) => [b.x, b.y]),
+        uGrid: P.grid ? 1 : 0,
+      });
       g.quad();
       gl.enable(gl.BLEND);
-      plot(120 * px, 1, 1.5);
-      plot(16 * px, 0, 1.6);
+      plot(300 * px, 1, 0.5);
+      plot(110 * px, 1, 1.6);
+      plot(15 * px, 0, 1.8);
       // one flung out for good: begin a new dance
       if (bodies.some((b) => Math.hypot(b.x, b.y) > 4.2))
         begin(P.dance === "Figure of eight" ? "Chaos" : P.dance);
@@ -201,7 +228,8 @@ export function createTrias(canvas, options) {
     controls: [
       { type: "select", key: "dance", label: "Opening", options: DANCES, value: P.dance },
       { type: "range", key: "speed", label: "Speed", min: 0.1, max: 4, step: 0.01, value: 1 },
-      { type: "range", key: "trail", label: "Trail", min: 0.5, max: 30, step: 0.1, value: 6 },
+      { type: "range", key: "trail", label: "Trail", min: 0.5, max: 30, step: 0.1, value: 12 },
+      { type: "toggle", key: "grid", label: "Show the fabric of space", value: true },
       { type: "action", key: "again", label: "A new dance" },
     ],
     set(key, value) {

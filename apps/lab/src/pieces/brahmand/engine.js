@@ -314,7 +314,7 @@ export async function createBrahmand(canvas, options) {
     const twinkle = sin(uTime.mul(h.w.mul(5).add(1.5)).add(c.w.mul(40)))
       .mul(0.22)
       .add(0.78);
-    const lit = giant.select(float(7), mag.mul(3.5).add(0.1)).mul(twinkle);
+    const lit = giant.select(float(3.2), mag.mul(3.5).add(0.1)).mul(twinkle);
     const gain = mix(h.z.mul(0.5), lit.mul(uStarK), m);
     const d = uv().sub(0.5);
     const r2 = dot(d, d);
@@ -331,7 +331,7 @@ export async function createBrahmand(canvas, options) {
       .add(float(0.012).div(r2.add(0.0006)));
     const flare = core
       .mul(0.06)
-      .add(spikes.mul(0.5))
+      .add(spikes.mul(0.16))
       .mul(smoothstep(0.25, 0.1, r2));
     const isGiant = varying(giant.select(float(1), float(0)));
     const shape = isGiant.greaterThan(0.5).select(flare, point);

@@ -22,7 +22,6 @@ export const REALMS: { id: Realm; name: string; line: string }[] = [
 ];
 
 // Held back from the gallery for now. Their pages still open at /pieces/<slug>.
-// To be improved, then shown again: ferrum, photokosmos, logusma, latrunculi, trias.
 const HELD = new Set([
   "noctiluca",
   "formica",
@@ -32,11 +31,6 @@ const HELD = new Set([
   "punctum",
   "abyssus",
   "physarum",
-  "ferrum",
-  "photokosmos",
-  "logusma",
-  "latrunculi",
-  "trias",
 ]);
 
 /** Every piece, newest first. */
@@ -93,7 +87,7 @@ const ALL: Piece[] = [
   {
     slug: "latrunculi",
     name: "Latrunculi",
-    line: "Chessmen turned in liquid metal, alone under studio lights.",
+    line: "Chessmen turned in liquid metal, standing on a board of black glass.",
     realm: "materia",
     hues: ["#020203", "#dfe6f2"],
   },
@@ -135,7 +129,7 @@ const ALL: Piece[] = [
   {
     slug: "trias",
     name: "Trias",
-    line: "Three suns bound by gravity, in a dance that never repeats.",
+    line: "Three suns bound by gravity, bending the grid of space in a dance that never repeats.",
     realm: "caelum",
     hues: ["#03040a", "#ffb347"],
   },
