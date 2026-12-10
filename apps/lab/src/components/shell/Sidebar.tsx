@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Logo } from "@/components/brand/Logo";
 import { Icon } from "@/components/ui/Icon";
-import { byKind, isBuilt, REPO } from "@/lib/catalog";
+import { REPO } from "@/lib/catalog";
 import { PIECES } from "@/lib/pieces";
 import type { Profile } from "@/lib/supabase/server";
 import styles from "./Shell.module.css";
@@ -22,9 +22,9 @@ export function Sidebar({ user, profile }: Props) {
         { href: "/", label: "Home", icon: "home" },
         {
           href: "/?kind=lib",
-          label: "Libraries",
+          label: "Library",
           icon: "stack",
-          count: byKind("lib").filter(isBuilt).length,
+          count: 1,
         },
         { href: "/lab", label: "Artifex", icon: "spark", count: PIECES.length },
       ],

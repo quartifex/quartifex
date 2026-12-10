@@ -1,32 +1,80 @@
 import { Hub, type HubGroup } from "@/components/Hub";
-import { ItemCard } from "@/components/ItemCard";
+import cardStyles from "@/components/ItemCard.module.css";
 import { Badge } from "@/components/ui/Badge";
 import { Button } from "@/components/ui/Button";
-import { byKind, getIconSvg, isBuilt, KIND_LABEL } from "@/lib/catalog";
+import { PIECES, posterUrl } from "@/lib/pieces";
 import styles from "./page.module.css";
 
 type SearchParams = Promise<{ kind?: string; q?: string }>;
 
+// The library holds the Matterism Kit alone for now; the other libraries are off the hub.
+const KIT = {
+  href: "/lumorphism/kit.html",
+  name: "Matterism Kit",
+  note: "A design language of poured matter: controls and headlines of glowing gel, water, glass and metal.",
+};
+
+// The Artifex posters shown beside the headline.
+const MOSAIC = [
+  "horizon",
+  "textus",
+  "prisma",
+  "vesper",
+  "latrunculi",
+  "heliopolis",
+  "antennae",
+  "fumarium",
+  "terra-infirma",
+];
+
+function KitCard() {
+  return (
+    <article className={cardStyles.card} data-testid="item-card">
+      <div className={cardStyles.icon} aria-hidden="true">
+        <svg viewBox="0 0 100 100" role="presentation">
+          <defs>
+            <radialGradient id="kit-gel" cx="38%" cy="32%" r="75%">
+              <stop offset="0" stopColor="#ffd9cc" />
+              <stop offset="0.55" stopColor="#f08a6c" />
+              <stop offset="1" stopColor="#b9573f" />
+            </radialGradient>
+          </defs>
+          <circle cx="50" cy="50" r="30" fill="url(#kit-gel)" />
+          <circle cx="80" cy="76" r="7" fill="url(#kit-gel)" />
+        </svg>
+      </div>
+      <div className={cardStyles.meta}>
+        <span>Kit</span>
+        <Badge tone="accent">Built</Badge>
+      </div>
+      <h3 className={cardStyles.name}>
+        <a href={KIT.href} className={cardStyles.link}>
+          {KIT.name}
+        </a>
+      </h3>
+      <p className={cardStyles.note}>{KIT.note}</p>
+    </article>
+  );
+}
+
 export default async function Home({ searchParams }: { searchParams: SearchParams }) {
   const { kind = "all", q = "" } = await searchParams;
-  // Only the finished libraries are shown; sites and unbuilt items stay out of the hub.
-  const groups: HubGroup[] = (["lib"] as const).map((k) => ({
-    kind: k,
-    label: KIND_LABEL[k],
-    entries: byKind(k)
-      .filter(isBuilt)
-      .map((item) => ({
-        id: item.id,
-        built: isBuilt(item),
-        haystack: [item.id, item.name, item.category, item.description, item.label]
-          .filter((part) => part !== null)
-          .join(" ")
-          .toLowerCase(),
-        card: <ItemCard item={item} />,
-      })),
-  }));
+  const groups: HubGroup[] = [
+    {
+      kind: "lib",
+      label: "Library",
+      entries: [
+        {
+          id: "matterism-kit",
+          built: true,
+          haystack: `${KIT.name} ${KIT.note} lumorphism`.toLowerCase(),
+          card: <KitCard />,
+        },
+      ],
+    },
+  ];
 
-  const mosaic = byKind("lib").filter(isBuilt).slice(0, 9);
+  const mosaic = MOSAIC.flatMap((slug) => PIECES.filter((piece) => piece.slug === slug));
 
   return (
     <>
@@ -39,12 +87,13 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
             Cinematic launch kit, built in the open.
           </h1>
           <p className={styles.lede}>
-            Libraries for scroll-driven launches, and Artifex: full-screen works that run live on
-            your graphics card. Browse freely; sign in to save what you like and raise a ticket.
+            The Matterism Kit, a design language of poured matter, and Artifex: full-screen works
+            that run live on your graphics card. Browse freely; sign in to save what you like and
+            raise a ticket.
           </p>
           <div className={styles.cta}>
-            <Button href="#catalog" cta>
-              Browse the libraries
+            <Button href={KIT.href} cta>
+              Open the Matterism Kit
             </Button>
             <Button href="/lab" variant="soft">
               See Artifex
@@ -52,12 +101,14 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
           </div>
         </div>
         <ul className={styles.mosaic} aria-hidden="true">
-          {mosaic.map((item) => (
+          {mosaic.map((piece) => (
             <li
-              key={item.id}
-              className="qxi-host"
-              // biome-ignore lint/security/noDangerouslySetInnerHtml: trusted SVG from assets/icons in this repo
-              dangerouslySetInnerHTML={{ __html: getIconSvg(item) }}
+              key={piece.slug}
+              style={{
+                backgroundImage: `url(${posterUrl(piece)})`,
+                backgroundSize: "cover",
+                backgroundPosition: "center",
+              }}
             />
           ))}
         </ul>
