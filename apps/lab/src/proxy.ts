@@ -26,6 +26,10 @@ export async function proxy(request: NextRequest) {
     url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
     return NextResponse.redirect(url);
   }
+  response.headers.set(
+    "Link",
+    `<https://lab.quartifex.com${request.nextUrl.pathname === "/" ? "/" : request.nextUrl.pathname}>; rel="canonical"`,
+  );
   return response;
 }
 
