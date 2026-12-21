@@ -14,7 +14,7 @@ export function EscapeToGallery() {
       if (target?.closest("input[type=text], input[type=search], textarea, select, dialog")) {
         return;
       }
-      router.push("/lab");
+      router.push("/?kind=lib");
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);

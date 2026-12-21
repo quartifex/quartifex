@@ -1,12 +1,6 @@
-import type { Metadata } from "next";
-import { PiecesGallery } from "@/components/PiecesGallery";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Artifex",
-  description:
-    "Artifex, from the Quartifex Lab: full-screen works, one idea each, running live on your graphics card.",
-};
-
+// The gallery that lived here is now the library on the home page.
 export default function LabPage() {
-  return <PiecesGallery />;
+  redirect("/?kind=lib");
 }

@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   openGraph: { siteName: "Quartifex Lab", type: "website", locale: "en_GB" },
   title: { default: "Quartifex Lab", template: "%s · Quartifex Lab" },
   description:
-    "Open-source libraries for cinematic, scroll-driven web launches, and Artifex: full-screen works that run live on the graphics card.",
+    "The Quartifex Lab library: full-screen works that run live on the graphics card, and the Matterism Kit, a design language of poured matter.",
 };
 
 // Dark on a first visit; the boot script (below) applies a saved choice before first paint.
