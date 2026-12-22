@@ -3,11 +3,16 @@ import { PIECES } from "@/lib/pieces";
 
 const SITE = "https://lab.quartifex.com";
 
-/** The hub with its library, every piece it shows, and the Matterism Kit. */
+/** The hub with its library, every piece it shows, and the kits. */
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${SITE}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${SITE}/lumorphism/kit.html`, changeFrequency: "monthly", priority: 0.8 },
+    ...["charta", "calx", "linea", "nox"].map((kit) => ({
+      url: `${SITE}/kits/${kit}/index.html`,
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
     ...PIECES.map((p) => ({
       url: `${SITE}/pieces/${p.slug}`,
       changeFrequency: "monthly" as const,

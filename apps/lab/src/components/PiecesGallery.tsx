@@ -130,17 +130,46 @@ function Card({ piece, index, still }: { piece: Piece; index: number; still: boo
   );
 }
 
-// The one thing in the library that is a kit to build with, not a piece to play with.
-const KIT = {
-  href: "/lumorphism/kit.html",
-  name: "Matterism Kit",
-  note: "A design language of poured matter: controls and headlines of glowing gel, water, glass and metal.",
-};
-const DESIGN = { id: "design" as const, name: "Design", line: "A kit to build with" };
+// The kits: things to build with, not pieces to play with. A kit with no poster of its own
+// borrows the captured one of the piece named in `piece`.
+type Kit = { href: string; name: string; note: string; poster?: string; piece?: string };
+const KITS: Kit[] = [
+  {
+    href: "/lumorphism/kit.html",
+    name: "Matterism Kit",
+    note: "A design language of poured matter: controls and headlines of glowing gel, water, glass and metal.",
+    piece: "matterism",
+  },
+  {
+    href: "/kits/charta/index.html",
+    name: "Charta",
+    note: "Ruled paper, navy ink and hairlines, set in serif. Buttons, forms, tables and dialogs in one stylesheet.",
+    poster: "/kits/charta/poster.svg",
+  },
+  {
+    href: "/kits/calx/index.html",
+    name: "Calx",
+    note: "Round shapes, wide spacing and one cobalt blue. Buttons, forms, tables and dialogs in one stylesheet.",
+    poster: "/kits/calx/poster.svg",
+  },
+  {
+    href: "/kits/linea/index.html",
+    name: "Linea",
+    note: "Black rules, square corners, heavy type and one red. Buttons, forms, tables and dialogs in one stylesheet.",
+    poster: "/kits/linea/poster.svg",
+  },
+  {
+    href: "/kits/nox/index.html",
+    name: "Nox",
+    note: "Deep indigo, soft lilac text and a warm peach. Buttons, forms, tables and dialogs in one stylesheet.",
+    poster: "/kits/nox/poster.svg",
+  },
+];
+const DESIGN = { id: "design" as const, name: "Design", line: "Kits to build with" };
 
-function KitCard({ still }: { still: boolean }) {
+function KitCard({ kit, still }: { kit: Kit; still: boolean }) {
   const [active, setActive] = useState(false);
-  const piece = PIECES.find((p) => p.slug === "matterism") ?? FEATURED;
+  const piece = PIECES.find((p) => p.slug === kit.piece) ?? FEATURED;
   return (
     <li
       className={styles.card}
@@ -149,15 +178,22 @@ function KitCard({ still }: { still: boolean }) {
       onFocus={() => setActive(true)}
       onBlur={() => setActive(false)}
     >
-      <Media piece={piece} playing={active && !still} />
+      {kit.poster ? (
+        <div className={styles.media} aria-hidden="true">
+          {/* biome-ignore lint/performance/noImgElement: a small drawn poster, already sized for its slot */}
+          <img className={styles.poster} src={kit.poster} alt="" loading="lazy" decoding="async" />
+        </div>
+      ) : (
+        <Media piece={piece} playing={active && !still} />
+      )}
       <div className={styles.cardText}>
         <span className={styles.index}>Kit</span>
         <h3 className={styles.name}>
-          <a href={KIT.href} className={styles.link}>
-            {KIT.name}
+          <a href={kit.href} className={styles.link}>
+            {kit.name}
           </a>
         </h3>
-        <p className={styles.line}>{KIT.note}</p>
+        <p className={styles.line}>{kit.note}</p>
       </div>
     </li>
   );
@@ -182,8 +218,9 @@ export function PiecesGallery({
   const found = wanted
     ? PIECES.filter((piece) => `${piece.name} ${piece.line}`.toLowerCase().includes(wanted))
     : PIECES;
-  const kitFound =
-    !wanted || `${KIT.name} ${KIT.note} lumorphism design`.toLowerCase().includes(wanted);
+  const kits = wanted
+    ? KITS.filter((kit) => `${kit.name} ${kit.note} kit design`.toLowerCase().includes(wanted))
+    : KITS;
   const Title = embedded ? "h2" : "h1";
 
   return (
@@ -194,8 +231,8 @@ export function PiecesGallery({
           <Title className={styles.title}>Library</Title>
           <p className={styles.lede}>
             {wanted
-              ? `${found.length + (kitFound ? 1 : 0)} in the library match “${query.trim()}”.`
-              : `${PIECES.length} pieces and a design kit, sorted by kind. Every piece runs live in your browser on the graphics card; open one and it fills the screen.`}
+              ? `${found.length + kits.length} in the library match “${query.trim()}”.`
+              : `${PIECES.length} pieces and ${KITS.length} design kits, sorted by kind. Every piece runs live in your browser on the graphics card; open one and it fills the screen.`}
           </p>
         </div>
         <fieldset className={styles.filters}>
@@ -246,7 +283,7 @@ export function PiecesGallery({
         );
       })}
 
-      {(filter === "all" || filter === "design") && kitFound && (
+      {(filter === "all" || filter === "design") && kits.length > 0 && (
         <section className={styles.realm} aria-labelledby="realm-design">
           <div className={styles.realmHead}>
             <h2 id="realm-design" className={styles.realmName}>
@@ -255,7 +292,9 @@ export function PiecesGallery({
             <p className={styles.realmLine}>{DESIGN.line}</p>
           </div>
           <ol className={styles.grid}>
-            <KitCard still={still} />
+            {kits.map((kit) => (
+              <KitCard key={kit.href} kit={kit} still={still} />
+            ))}
           </ol>
         </section>
       )}
