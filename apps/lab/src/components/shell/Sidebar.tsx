@@ -24,7 +24,7 @@ export function Sidebar({ user, profile }: Props) {
           href: "/?kind=lib",
           label: "Library",
           icon: "stack",
-          count: PIECES.length + 5,
+          count: PIECES.length + 18,
         },
       ],
     },

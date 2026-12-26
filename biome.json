@@ -13,6 +13,8 @@
       "!apps/lab/src/lib/**/*.js",
       "!apps/lab/public/lumorphism",
       "!apps/lab/public/kits",
+      "!apps/lab/public/tools",
+      "!apps/lab/public/lib",
       "!**/pnpm-lock.yaml"
     ]
   },

@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modulus: fluid type scale, from the Quartifex Lab</title>
+<meta name="description" content="A type scale that grows with the screen, with no breakpoints. Set the size at a phone and at a wide desktop; every width between is worked out for you.">
+<link rel="canonical" href="https://lab.quartifex.com/tools/modulus/index.html">
+<link rel="stylesheet" href="/tools/_shared/tool.css">
+<style>.line{display:grid;grid-template-columns:104px minmax(0,1fr);gap:16px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}.line:last-child{border-bottom:0}.tag{color:var(--muted);font:12px/1.4 var(--mono)}.sample{font-family:'Clash Display',Satoshi,sans-serif;font-weight:600;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Lab"><a href="/?kind=lib">Quartifex Lab library</a><span>Runs in your browser. Nothing is uploaded.</span></nav>
+<header class="head"><h1>Modulus</h1><p>A type scale that grows with the screen, with no breakpoints. Set the size at a phone and at a wide desktop; every width between is worked out for you.</p></header>
+<main class="work">
+  <div class="stack">
+    <section class="panel" aria-label="Small screen">
+      <h2>At a small screen</h2>
+      <div class="pair">
+        <label class="field"><span>Screen width, px</span><input type="number" id="minVw" value="360" min="200" max="1000"></label>
+        <label class="field"><span>Body text, px</span><input type="number" id="minBase" value="16" min="8" max="40" step="0.5"></label>
+      </div>
+      <label class="field"><span>Each step is larger by</span><select id="minRatio"></select></label>
+    </section>
+    <section class="panel" aria-label="Large screen">
+      <h2>At a large screen</h2>
+      <div class="pair">
+        <label class="field"><span>Screen width, px</span><input type="number" id="maxVw" value="1440" min="600" max="4000"></label>
+        <label class="field"><span>Body text, px</span><input type="number" id="maxBase" value="19" min="8" max="40" step="0.5"></label>
+      </div>
+      <label class="field"><span>Each step is larger by</span><select id="maxRatio"></select></label>
+    </section>
+    <section class="panel" aria-label="Steps">
+      <label class="field"><span>Steps above body text <output data-for="up"></output></span><input type="range" id="up" min="2" max="8" value="5"></label>
+      <label class="field"><span>Steps below <output data-for="down"></output></span><input type="range" id="down" min="0" max="3" value="2"></label>
+      <label class="field"><span>Name the variables</span><input type="text" id="prefix" value="step" spellcheck="false"></label>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-label="Preview">
+      <label class="field"><span>Preview at a screen this wide <output data-for="at" data-unit=" px"></output></span><input type="range" id="at" min="320" max="1920" step="10" value="1440"></label>
+      <div id="preview"></div>
+    </section>
+    <section class="panel" aria-label="Code">
+      <div class="out"><pre id="code"></pre><button class="btn small" data-copy="#code">Copy</button></div>
+      <p class="note">Sizes are in rem, so a reader who has set larger text in their browser still gets it.</p>
+    </section>
+  </div>
+</main>
+<footer class="foot">One of the tools in the <a href="/?kind=lib">Quartifex Lab library</a>. The maths is in <a href="/lib/index.html#fluid">fluid.js</a>, which you can use on its own.</footer>
+</div>
+<script type="module">
+import { fluidAt, fluidScale } from "/lib/fluid.js";
+import { $, controls, copyButtons } from "/tools/_shared/tool.js";
+
+const RATIOS = [[1.067, "Minor second"], [1.125, "Major second"], [1.2, "Minor third"], [1.25, "Major third"], [1.333, "Perfect fourth"], [1.414, "Augmented fourth"], [1.5, "Perfect fifth"], [1.618, "Golden ratio"]];
+for (const [id, chosen] of [["minRatio", 1.2], ["maxRatio", 1.333]]) {
+  $(`#${id}`).innerHTML = RATIOS.map(([r, name]) => `<option value="${r}"${r === chosen ? " selected" : ""}>${r} (${name})</option>`).join("");
+}
+
+function update() {
+  const minVw = +$("#minVw").value || 360;
+  const maxVw = Math.max(minVw + 1, +$("#maxVw").value || 1440);
+  const steps = fluidScale({
+    minBase: +$("#minBase").value || 16,
+    maxBase: +$("#maxBase").value || 16,
+    minRatio: +$("#minRatio").value,
+    maxRatio: +$("#maxRatio").value,
+    up: +$("#up").value,
+    down: +$("#down").value,
+    minViewport: minVw,
+    maxViewport: maxVw,
+  });
+  const prefix = ($("#prefix").value.trim() || "step").replace(/[^\w-]/g, "-");
+  const at = +$("#at").value;
+  $("#preview").innerHTML = steps
+    .map(({ step, min, max }) => {
+      const px = fluidAt(at, min, max, minVw, maxVw);
+      return `<div class="line"><span class="tag">--${prefix}-${step}<br>${px.toFixed(1)} px</span><span class="sample" style="font-size:${px.toFixed(2)}px">${step > 0 ? "Launch day" : step === 0 ? "Body text reads at this size." : "Small print and captions."}</span></div>`;
+    })
+    .join("");
+  $("#code").textContent = `:root {\n${steps.map(({ step, css }) => `  --${prefix}-${step}: ${css};`).join("\n")}\n}\n\nbody { font-size: var(--${prefix}-0); }\nh1 { font-size: var(--${prefix}-${steps[0].step}); }`;
+}
+copyButtons();
+controls(update);
+update();
+
+</script>
+</body>
+</html>

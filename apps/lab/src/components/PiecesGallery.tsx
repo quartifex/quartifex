@@ -8,7 +8,7 @@ import { type CSSProperties, useEffect, useRef, useState } from "react";
 import { FEATURED, loopUrl, PIECES, type Piece, posterUrl, REALMS, type Realm } from "@/lib/pieces";
 import styles from "./PiecesGallery.module.css";
 
-type Filter = Realm | "design" | "all";
+type Filter = Realm | "tools" | "code" | "design" | "all";
 
 function usePrefersStill(): boolean {
   const [still, setStill] = useState(false);
@@ -132,7 +132,14 @@ function Card({ piece, index, still }: { piece: Piece; index: number; still: boo
 
 // The kits: things to build with, not pieces to play with. A kit with no poster of its own
 // borrows the captured one of the piece named in `piece`.
-type Kit = { href: string; name: string; note: string; poster?: string; piece?: string };
+type Kit = {
+  href: string;
+  name: string;
+  note: string;
+  poster?: string;
+  piece?: string;
+  tag?: string;
+};
 const KITS: Kit[] = [
   {
     href: "/lumorphism/kit.html",
@@ -167,6 +174,111 @@ const KITS: Kit[] = [
 ];
 const DESIGN = { id: "design" as const, name: "Design", line: "Kits to build with" };
 
+// Tools do a job in the browser and hand back something to keep. Nothing is uploaded.
+const TOOLS: Kit[] = [
+  {
+    href: "/tools/elater/index.html",
+    name: "Elater",
+    note: "Tune a spring by feel and copy it as one line of CSS easing, with its real motion.",
+    poster: "/tools/elater/poster.svg",
+    tag: "Tool",
+  },
+  {
+    href: "/tools/modulus/index.html",
+    name: "Modulus",
+    note: "A type scale that grows with the screen, written as clamp() variables. No breakpoints.",
+    poster: "/tools/modulus/poster.svg",
+    tag: "Tool",
+  },
+  {
+    href: "/tools/iris/index.html",
+    name: "Iris",
+    note: "One colour in, an eleven-step scale out, with every pairing checked for contrast.",
+    poster: "/tools/iris/poster.svg",
+    tag: "Tool",
+  },
+  {
+    href: "/tools/pressa/index.html",
+    name: "Pressa",
+    note: "Resize and convert a batch of images on your own device, then take them as a zip.",
+    poster: "/tools/pressa/poster.svg",
+    tag: "Tool",
+  },
+  {
+    href: "/tools/sigillum/index.html",
+    name: "Sigillum",
+    note: "One logo in, the whole favicon and app icon set out, with the lines to paste.",
+    poster: "/tools/sigillum/poster.svg",
+    tag: "Tool",
+  },
+  {
+    href: "/tools/series/index.html",
+    name: "Series",
+    note: "Turn a short video into numbered frames and the code for a scroll-driven sequence.",
+    poster: "/tools/series/poster.svg",
+    tag: "Tool",
+  },
+  {
+    href: "/tools/lima/index.html",
+    name: "Lima",
+    note: "Clean an SVG from a design tool and take it as a file, a CSS background or React.",
+    poster: "/tools/lima/poster.svg",
+    tag: "Tool",
+  },
+];
+const TOOLS_GROUP = {
+  id: "tools" as const,
+  name: "Tools",
+  line: "Working tools that run in your browser",
+};
+
+// Code is the working parts of those tools: one file each, no dependencies.
+const CODE: Kit[] = [
+  {
+    href: "/lib/index.html#spring",
+    name: "spring.js",
+    note: "A real damped spring as a CSS linear() easing, with its duration.",
+    poster: "/lib/posters/spring.svg",
+    tag: "Module",
+  },
+  {
+    href: "/lib/index.html#fluid",
+    name: "fluid.js",
+    note: "The clamp() for a size that grows with the screen, and whole type scales.",
+    poster: "/lib/posters/fluid.svg",
+    tag: "Module",
+  },
+  {
+    href: "/lib/index.html#colour",
+    name: "colour.js",
+    note: "Eleven-step OKLCH scales from one colour, and WCAG contrast.",
+    poster: "/lib/posters/colour.svg",
+    tag: "Module",
+  },
+  {
+    href: "/lib/index.html#zip",
+    name: "zip.js",
+    note: "Pack files into a .zip in the browser, with no server and no library.",
+    poster: "/lib/posters/zip.svg",
+    tag: "Module",
+  },
+  {
+    href: "/lib/index.html#sequence",
+    name: "sequence.js",
+    note: "Draw numbered image frames to a canvas and tie them to the scroll.",
+    poster: "/lib/posters/sequence.svg",
+    tag: "Module",
+  },
+  {
+    href: "/lib/index.html#svg",
+    name: "svg.js",
+    note: "Shorten SVG path data safely and write compact CSS data URIs.",
+    poster: "/lib/posters/svg.svg",
+    tag: "Module",
+  },
+];
+const CODE_GROUP = { id: "code" as const, name: "Code", line: "Small modules to copy and import" };
+
 function KitCard({ kit, still }: { kit: Kit; still: boolean }) {
   const [active, setActive] = useState(false);
   const piece = PIECES.find((p) => p.slug === kit.piece) ?? FEATURED;
@@ -187,7 +299,7 @@ function KitCard({ kit, still }: { kit: Kit; still: boolean }) {
         <Media piece={piece} playing={active && !still} />
       )}
       <div className={styles.cardText}>
-        <span className={styles.index}>Kit</span>
+        <span className={styles.index}>{kit.tag ?? "Kit"}</span>
         <h3 className={styles.name}>
           <a href={kit.href} className={styles.link}>
             {kit.name}
@@ -196,6 +308,35 @@ function KitCard({ kit, still }: { kit: Kit; still: boolean }) {
         <p className={styles.line}>{kit.note}</p>
       </div>
     </li>
+  );
+}
+
+function Shelf({
+  group,
+  items,
+  still,
+}: {
+  group: { id: string; name: string; line: string };
+  items: Kit[];
+  still: boolean;
+}) {
+  if (items.length === 0) return null;
+  return (
+    <section className={styles.realm} aria-labelledby={`realm-${group.id}`}>
+      <div className={styles.realmHead}>
+        <h2 id={`realm-${group.id}`} className={styles.realmName}>
+          {group.name}
+        </h2>
+        <p className={styles.realmLine}>
+          {group.line} · {items.length}
+        </p>
+      </div>
+      <ol className={styles.grid}>
+        {items.map((item) => (
+          <KitCard key={item.href} kit={item} still={still} />
+        ))}
+      </ol>
+    </section>
   );
 }
 
@@ -218,9 +359,13 @@ export function PiecesGallery({
   const found = wanted
     ? PIECES.filter((piece) => `${piece.name} ${piece.line}`.toLowerCase().includes(wanted))
     : PIECES;
-  const kits = wanted
-    ? KITS.filter((kit) => `${kit.name} ${kit.note} kit design`.toLowerCase().includes(wanted))
-    : KITS;
+  const match = (list: Kit[], words: string) =>
+    wanted
+      ? list.filter((kit) => `${kit.name} ${kit.note} ${words}`.toLowerCase().includes(wanted))
+      : list;
+  const tools = match(TOOLS, "tool");
+  const code = match(CODE, "code module javascript library");
+  const kits = match(KITS, "kit design");
   const Title = embedded ? "h2" : "h1";
 
   return (
@@ -231,30 +376,40 @@ export function PiecesGallery({
           <Title className={styles.title}>Library</Title>
           <p className={styles.lede}>
             {wanted
-              ? `${found.length + kits.length} in the library match “${query.trim()}”.`
-              : `${PIECES.length} pieces and ${KITS.length} design kits, sorted by kind. Every piece runs live in your browser on the graphics card; open one and it fills the screen.`}
+              ? `${found.length + tools.length + code.length + kits.length} in the library match “${query.trim()}”.`
+              : `${TOOLS.length} tools, ${CODE.length} code modules, ${KITS.length} design kits and ${PIECES.length} pieces, sorted by kind. The tools and code are yours to use; the pieces run live on your graphics card.`}
           </p>
         </div>
         <fieldset className={styles.filters}>
           <legend className="visually-hidden">Show</legend>
-          {([{ id: "all", name: "All" }, ...REALMS, DESIGN] as { id: Filter; name: string }[]).map(
-            (option) => (
-              <label key={option.id} className={styles.filter}>
-                <input
-                  type="radio"
-                  name="realm"
-                  value={option.id}
-                  checked={filter === option.id}
-                  onChange={() => setFilter(option.id)}
-                />
-                <span>{option.name}</span>
-              </label>
-            ),
-          )}
+          {(
+            [{ id: "all", name: "All" }, TOOLS_GROUP, CODE_GROUP, ...REALMS, DESIGN] as {
+              id: Filter;
+              name: string;
+            }[]
+          ).map((option) => (
+            <label key={option.id} className={styles.filter}>
+              <input
+                type="radio"
+                name="realm"
+                value={option.id}
+                checked={filter === option.id}
+                onChange={() => setFilter(option.id)}
+              />
+              <span>{option.name}</span>
+            </label>
+          ))}
         </fieldset>
       </header>
 
       {filter === "all" && !wanted && <Featured still={still} />}
+
+      {(filter === "all" || filter === "tools") && (
+        <Shelf group={TOOLS_GROUP} items={tools} still={still} />
+      )}
+      {(filter === "all" || filter === "code") && (
+        <Shelf group={CODE_GROUP} items={code} still={still} />
+      )}
 
       {shown.map((realm) => {
         const pieces = found.filter((piece) => piece.realm === realm.id);
@@ -283,20 +438,8 @@ export function PiecesGallery({
         );
       })}
 
-      {(filter === "all" || filter === "design") && kits.length > 0 && (
-        <section className={styles.realm} aria-labelledby="realm-design">
-          <div className={styles.realmHead}>
-            <h2 id="realm-design" className={styles.realmName}>
-              {DESIGN.name}
-            </h2>
-            <p className={styles.realmLine}>{DESIGN.line}</p>
-          </div>
-          <ol className={styles.grid}>
-            {kits.map((kit) => (
-              <KitCard key={kit.href} kit={kit} still={still} />
-            ))}
-          </ol>
-        </section>
+      {(filter === "all" || filter === "design") && (
+        <Shelf group={DESIGN} items={kits} still={still} />
       )}
     </div>
   );

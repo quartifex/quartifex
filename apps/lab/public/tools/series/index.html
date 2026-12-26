@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series: video to scroll frames, from the Quartifex Lab</title>
+<meta name="description" content="Turn a short video into numbered frames for a scroll-driven sequence, the kind where a product turns as the page moves. You get the frames, a manifest and the code to play them.">
+<link rel="canonical" href="https://lab.quartifex.com/tools/series/index.html">
+<link rel="stylesheet" href="/tools/_shared/tool.css">
+<style>#view{width:100%;aspect-ratio:16/9;border-radius:10px;display:block}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Lab"><a href="/?kind=lib">Quartifex Lab library</a><span>Runs in your browser. Nothing is uploaded.</span></nav>
+<header class="head"><h1>Series</h1><p>Turn a short video into numbered frames for a scroll-driven sequence, the kind where a product turns as the page moves. You get the frames, a manifest and the code to play them.</p></header>
+<main class="work">
+  <div class="stack">
+    <section class="panel" aria-label="Video">
+      <label class="drop" id="drop"><input type="file" accept="video/*"><strong>Drop a video here</strong><span>A few seconds of MP4 or WebM is plenty.</span></label>
+      <p class="note" id="source">Nothing is uploaded. The video is read on this device.</p>
+    </section>
+    <section class="panel" aria-label="Settings">
+      <label class="field"><span>Frames <output data-for="count"></output></span><input type="range" id="count" min="12" max="240" step="1" value="60"></label>
+      <label class="field"><span>Width, px</span><input type="number" id="width" min="160" max="3840" value="1280"></label>
+      <div class="pair">
+        <label class="field"><span>Format</span><select id="format"><option value="image/webp">WebP</option><option value="image/jpeg">JPEG</option></select></label>
+        <label class="field"><span>Quality <output data-for="quality"></output></span><input type="range" id="quality" min="30" max="95" value="75"></label>
+      </div>
+      <div class="row"><button class="btn primary" id="go" disabled>Make the frames</button><span class="note" id="progress"></span></div>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-label="Preview">
+      <canvas id="view" class="checker"></canvas>
+      <label class="field"><span>Scrub through the frames <output id="at">0</output></span><input type="range" id="scrub" min="0" max="1000" value="0" disabled></label>
+      <dl class="facts">
+        <div><dt>Frames</dt><dd id="made">0</dd></div>
+        <div><dt>Each</dt><dd id="each">0 B</dd></div>
+        <div><dt>All</dt><dd id="all">0 B</dd></div>
+      </dl>
+      <div class="row"><button class="btn primary" id="zip" disabled>Download frames and code</button></div>
+    </section>
+    <section class="panel" aria-label="Code">
+      <h2>Play them as the page scrolls</h2>
+      <div class="out"><pre id="code"></pre><button class="btn small" data-copy="#code">Copy</button></div>
+      <p class="note">The zip includes sequence.js, so this runs as written once the files are on your site.</p>
+    </section>
+  </div>
+</main>
+<footer class="foot">One of the tools in the <a href="/?kind=lib">Quartifex Lab library</a>. Playback is <a href="/lib/index.html#sequence">sequence.js</a>, which you can use on its own.</footer>
+</div>
+<script type="module">
+import { createSequence } from "/lib/sequence.js";
+import { zip } from "/lib/zip.js";
+import { $, bytes, controls, copyButtons, download, drop, toBlob } from "/tools/_shared/tool.js";
+
+const video = document.createElement("video");
+video.muted = true;
+video.playsInline = true;
+video.preload = "auto";
+let frames = [];
+let urls = [];
+let sequence;
+let busy = false;
+let size = { width: 0, height: 0 };
+
+const ext = () => ($("#format").value === "image/webp" ? "webp" : "jpg");
+const pad = (i) => String(i + 1).padStart(4, "0");
+
+function code() {
+  const n = frames.length || +$("#count").value;
+  return `<section id="turn" style="height: 400vh">
+  <canvas id="frames" style="position: sticky; top: 0; width: 100%; height: 100vh"></canvas>
+</section>
+
+<script type="module">
+  import { createSequence } from "/sequence.js";
+
+  const sequence = createSequence(document.querySelector("#frames"), {
+    count: ${n},
+    url: (i) => \`/frames/\${String(i + 1).padStart(4, "0")}.${ext()}\`,
+  });
+  await sequence.load();
+  sequence.bindScroll(document.querySelector("#turn"));
+<\/script>`;
+}
+
+const seek = (time) =>
+  new Promise((resolve, reject) => {
+    video.addEventListener("seeked", resolve, { once: true });
+    video.addEventListener("error", () => reject(video.error), { once: true });
+    video.currentTime = time;
+  });
+
+async function make() {
+  if (busy || !video.duration) return;
+  busy = true;
+  $("#go").disabled = $("#zip").disabled = $("#scrub").disabled = true;
+  for (const url of urls) URL.revokeObjectURL(url);
+  frames = [];
+  urls = [];
+  const count = +$("#count").value;
+  const w = Math.min(Math.max(160, +$("#width").value || 1280), video.videoWidth);
+  const h = Math.round((w * video.videoHeight) / video.videoWidth / 2) * 2;
+  const canvas = document.createElement("canvas");
+  canvas.width = w;
+  canvas.height = h;
+  const c = canvas.getContext("2d");
+  // Stop just short of the end: seeking to the exact duration can return nothing.
+  const last = Math.max(0, video.duration - 0.05);
+  try {
+    for (let i = 0; i < count; i++) {
+      await seek(count === 1 ? 0 : (i / (count - 1)) * last);
+      c.drawImage(video, 0, 0, w, h);
+      frames.push(await toBlob(canvas, $("#format").value, $("#quality").value / 100));
+      $("#progress").textContent = `${i + 1} of ${count}`;
+    }
+  } catch {
+    $("#progress").textContent = "This browser could not read frames from that video. Try an MP4.";
+    busy = false;
+    $("#go").disabled = false;
+    return;
+  }
+  size = { width: w, height: h };
+  urls = frames.map((f) => URL.createObjectURL(f));
+  const view = $("#view");
+  view.style.aspectRatio = `${w} / ${h}`;
+  sequence = createSequence(view, { count, url: (i) => urls[i], fit: "contain" });
+  await sequence.load();
+  sequence.draw(0);
+  const total = frames.reduce((n, f) => n + f.size, 0);
+  $("#made").textContent = count;
+  $("#each").textContent = bytes(Math.round(total / count));
+  $("#all").textContent = bytes(total);
+  $("#progress").textContent = `Done, ${w} × ${h}`;
+  $("#scrub").value = 0;
+  $("#at").textContent = 1;
+  $("#code").textContent = code();
+  busy = false;
+  $("#go").disabled = $("#zip").disabled = $("#scrub").disabled = false;
+}
+
+drop($("#drop"), ([file]) => {
+  video.src = URL.createObjectURL(file);
+  video.addEventListener(
+    "loadeddata",
+    () => {
+      $("#source").className = "note";
+      $("#source").textContent = `${file.name}: ${video.videoWidth} × ${video.videoHeight}, ${video.duration.toFixed(1)} seconds.`;
+      $("#width").value = Math.min(+$("#width").value || 1280, video.videoWidth);
+      $("#go").disabled = false;
+      make();
+    },
+    { once: true },
+  );
+  video.addEventListener(
+    "error",
+    () => {
+      $("#source").className = "note bad";
+      $("#source").textContent = `${file.name} could not be played by this browser. Try an MP4 or a WebM.`;
+    },
+    { once: true },
+  );
+});
+$("#go").addEventListener("click", make);
+$("#scrub").addEventListener("input", () => {
+  const p = $("#scrub").value / 1000;
+  sequence?.draw(p);
+  $("#at").textContent = Math.round(p * (frames.length - 1)) + 1;
+});
+$("#zip").addEventListener("click", async () => {
+  const files = [];
+  for (let i = 0; i < frames.length; i++) files.push({ name: `frames/${pad(i)}.${ext()}`, data: await frames[i].arrayBuffer() });
+  files.push({ name: "frames/manifest.json", data: JSON.stringify({ count: frames.length, ...size, pattern: `{0001}.${ext()}` }, null, 2) });
+  files.push({ name: "sequence.js", data: await (await fetch("/lib/sequence.js")).text() });
+  files.push({ name: "example.html", data: `<!doctype html>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>Scroll sequence</title>\n<style>body{margin:0;background:#000}</style>\n${code().replace('"/sequence.js"', '"./sequence.js"').replace("`/frames/", "`./frames/")}\n` });
+  download(zip(files), "series-frames.zip");
+});
+copyButtons();
+controls(() => {
+  $("#code").textContent = code();
+});
+$("#code").textContent = code();
+
+</script>
+</body>
+</html>

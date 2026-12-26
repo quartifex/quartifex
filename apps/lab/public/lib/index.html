@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Code from the Quartifex Lab: six small JavaScript modules</title>
+<meta name="description" content="Six small JavaScript modules with no dependencies: spring easing, fluid sizes, colour scales, zip files, scroll sequences and SVG paths. Copy one file and import it.">
+<link rel="canonical" href="https://lab.quartifex.com/lib/index.html">
+<link rel="stylesheet" href="/tools/_shared/tool.css">
+<style>
+.jump{display:flex;flex-wrap:wrap;gap:8px 20px;padding:14px 0;border-block:1px solid var(--line);font:14px var(--mono)}
+.mod{display:grid;gap:18px;padding:44px 0;border-bottom:1px solid var(--line);scroll-margin-top:16px;max-width:860px}
+.modhead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px}
+.modhead h2{font-size:clamp(1.8rem,4vw,2.6rem)}
+.what{margin:0;font-size:1.1rem;max-width:62ch}
+code{font-family:var(--mono);font-size:.9em}
+td:first-child{width:44%}
+td code{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Lab"><a href="/?kind=lib">Quartifex Lab library</a><span>Free to use, MIT licence</span></nav>
+<header class="head"><h1>Code</h1><p>Six small JavaScript modules. Each is one file with no dependencies and nothing to install: download it, put it beside your code and import it. They are the working parts of the Lab's tools.</p></header>
+<nav class="jump" aria-label="Modules"><a href="#spring">spring.js</a><a href="#fluid">fluid.js</a><a href="#colour">colour.js</a><a href="#zip">zip.js</a><a href="#sequence">sequence.js</a><a href="#svg">svg.js</a></nav>
+<section class="mod" id="spring">
+  <div class="modhead"><h2>spring.js</h2><p class="note">3.1 KB, no dependencies, MIT licence</p></div>
+  <p class="what">The exact position of a damped spring at any moment, how long it takes to settle, and the same motion written as a CSS linear() easing. Use it to give transitions a real spring without an animation library.</p>
+  <div class="out"><pre id="ex-spring">import { springEasing } from &quot;./spring.js&quot;;
+
+const { easing, duration } = springEasing({ stiffness: 300, damping: 10 });
+
+panel.style.transition = `transform ${duration}ms ${easing}`;</pre><button class="btn small" data-copy="#ex-spring">Copy</button></div>
+  <div class="scroll"><table><thead><tr><th>Function</th><th>What it gives you</th></tr></thead><tbody><tr><td><code>springAt(seconds, spring)</code></td><td>Where the spring is at that time: 0 at the start, 1 at rest, above 1 while it overshoots.</td></tr><tr><td><code>springDuration(spring, rest)</code></td><td>Seconds until it stays within <code>rest</code> of the target. <code>rest</code> is 0.001 unless you say otherwise.</td></tr><tr><td><code>springEasing(spring, { tolerance })</code></td><td>The motion as <code>{ easing, duration }</code>: a linear() string and its length in milliseconds. A smaller tolerance gives more points.</td></tr></tbody></table></div>
+  <p class="note">A spring is <code>{ stiffness, damping, mass, velocity }</code>. All four are optional; the defaults are 170, 26, 1 and 0.</p>
+  <div class="row"><a class="btn primary" href="/lib/spring.js" download>Download spring.js</a><a class="btn" href="/lib/spring.js">Read the source</a></div>
+</section>
+<section class="mod" id="fluid">
+  <div class="modhead"><h2>fluid.js</h2><p class="note">1.8 KB, no dependencies, MIT licence</p></div>
+  <p class="what">Writes the clamp() that takes a size smoothly from one value at a small screen to another at a large one, and builds a whole type scale the same way. Sizes come out in rem.</p>
+  <div class="out"><pre id="ex-fluid">import { fluid, fluidScale } from &quot;./fluid.js&quot;;
+
+fluid(16, 19);
+// &quot;clamp(1rem, 0.9375rem + 0.2778vw, 1.1875rem)&quot;
+
+for (const { step, css } of fluidScale({ minBase: 16, maxBase: 19 })) {
+  document.documentElement.style.setProperty(`--step-${step}`, css);
+}</pre><button class="btn small" data-copy="#ex-fluid">Copy</button></div>
+  <div class="scroll"><table><thead><tr><th>Function</th><th>What it gives you</th></tr></thead><tbody><tr><td><code>fluid(min, max, minViewport, maxViewport)</code></td><td>A clamp() string for a size that is <code>min</code> px at the small screen and <code>max</code> px at the large one. The screens default to 360 and 1440.</td></tr><tr><td><code>fluidAt(viewport, min, max, minViewport, maxViewport)</code></td><td>The size in px that the clamp gives at one screen width.</td></tr><tr><td><code>fluidScale({ minBase, maxBase, minRatio, maxRatio, up, down })</code></td><td>A list of steps, largest first, each <code>{ step, min, max, css }</code>.</td></tr></tbody></table></div>
+  <p class="note">Works for spacing as well as type: anything measured in px.</p>
+  <div class="row"><a class="btn primary" href="/lib/fluid.js" download>Download fluid.js</a><a class="btn" href="/lib/fluid.js">Read the source</a></div>
+</section>
+<section class="mod" id="colour">
+  <div class="modhead"><h2>colour.js</h2><p class="note">4.0 KB, no dependencies, MIT licence</p></div>
+  <p class="what">Turns one hex colour into an eleven-step scale in OKLCH, converts between hex and OKLCH, and measures WCAG contrast. The colour you give is kept, unchanged, at the step that matches its lightness.</p>
+  <div class="out"><pre id="ex-colour">import { contrast, scale } from &quot;./colour.js&quot;;
+
+const brand = scale(&quot;#2747d8&quot;);
+// [{ step: 50, hex: &quot;#f4f7ff&quot;, oklch: [0.977, 0.011, 266.9], base: false }, …]
+
+contrast(&quot;#ffffff&quot;, brand[7].hex) &gt;= 4.5; // readable as body text?</pre><button class="btn small" data-copy="#ex-colour">Copy</button></div>
+  <div class="scroll"><table><thead><tr><th>Function</th><th>What it gives you</th></tr></thead><tbody><tr><td><code>scale(hex)</code></td><td>Eleven steps from 50 to 950, each <code>{ step, hex, oklch, base }</code>.</td></tr><tr><td><code>contrast(hexA, hexB)</code></td><td>The WCAG contrast ratio between two colours, from 1 to 21.</td></tr><tr><td><code>toOklch(rgb) and fromOklch([L, C, H])</code></td><td>Convert between sRGB (0 to 255) and OKLCH. Colours outside sRGB are brought in by lowering chroma, so the hue holds.</td></tr><tr><td><code>parseHex(hex) and toHex(rgb)</code></td><td>Read and write #rgb and #rrggbb.</td></tr></tbody></table></div>
+  
+  <div class="row"><a class="btn primary" href="/lib/colour.js" download>Download colour.js</a><a class="btn" href="/lib/colour.js">Read the source</a></div>
+</section>
+<section class="mod" id="zip">
+  <div class="modhead"><h2>zip.js</h2><p class="note">2.8 KB, no dependencies, MIT licence</p></div>
+  <p class="what">Packs files into a .zip without a server or a library. Files are stored, not compressed, which is right for images, video and anything else already compressed.</p>
+  <div class="out"><pre id="ex-zip">import { zip } from &quot;./zip.js&quot;;
+
+const archive = zip([
+  { name: &quot;readme.txt&quot;, data: &quot;Hello&quot; },
+  { name: &quot;images/photo.webp&quot;, data: await blob.arrayBuffer() },
+]);
+
+link.href = URL.createObjectURL(archive);
+link.download = &quot;files.zip&quot;;</pre><button class="btn small" data-copy="#ex-zip">Copy</button></div>
+  <div class="scroll"><table><thead><tr><th>Function</th><th>What it gives you</th></tr></thead><tbody><tr><td><code>zip(files, date)</code></td><td>A Blob holding the zip. Each file is <code>{ name, data }</code>, where data is a string, an ArrayBuffer or a Uint8Array. Names may include folders and any language.</td></tr></tbody></table></div>
+  <p class="note">Each file must be under 4 GB, and the zip under 4 GB in all.</p>
+  <div class="row"><a class="btn primary" href="/lib/zip.js" download>Download zip.js</a><a class="btn" href="/lib/zip.js">Read the source</a></div>
+</section>
+<section class="mod" id="sequence">
+  <div class="modhead"><h2>sequence.js</h2><p class="note">3.2 KB, no dependencies, MIT licence</p></div>
+  <p class="what">Draws a numbered run of images to a canvas and ties the frame to how far a section has scrolled. This is the turning-product effect, with loading, sharp drawing on dense screens and resizing handled.</p>
+  <div class="out"><pre id="ex-sequence">import { createSequence } from &quot;./sequence.js&quot;;
+
+const sequence = createSequence(document.querySelector(&quot;canvas&quot;), {
+  count: 60,
+  url: (i) =&gt; `/frames/${String(i + 1).padStart(4, &quot;0&quot;)}.webp`,
+});
+
+await sequence.load((fraction) =&gt; (bar.value = fraction));
+sequence.bindScroll(document.querySelector(&quot;#turn&quot;));</pre><button class="btn small" data-copy="#ex-sequence">Copy</button></div>
+  <div class="scroll"><table><thead><tr><th>Function</th><th>What it gives you</th></tr></thead><tbody><tr><td><code>createSequence(canvas, { count, url, fit })</code></td><td>Sets up the sequence. <code>url(i)</code> gives the address of frame i, counting from 0. <code>fit</code> is "cover" or "contain".</td></tr><tr><td><code>load(onProgress)</code></td><td>Fetches every frame and resolves when they are all ready. <code>onProgress</code> is called with a number from 0 to 1 as they arrive.</td></tr><tr><td><code>draw(progress)</code></td><td>Draws the frame at a position from 0 to 1.</td></tr><tr><td><code>bindScroll(section)</code></td><td>Follows the page scroll through <code>section</code>. Returns a function that stops following.</td></tr></tbody></table></div>
+  <p class="note">Make the section taller than the window and give the canvas <code>position: sticky</code>. <a href="/tools/series/index.html">Series</a> makes the frames from a video.</p>
+  <div class="row"><a class="btn primary" href="/lib/sequence.js" download>Download sequence.js</a><a class="btn" href="/lib/sequence.js">Read the source</a></div>
+</section>
+<section class="mod" id="svg">
+  <div class="modhead"><h2>svg.js</h2><p class="note">2.4 KB, no dependencies, MIT licence</p></div>
+  <p class="what">Rounds the numbers in SVG path data and removes spare separators without changing the drawing, and turns an SVG into the compact data URI that CSS accepts.</p>
+  <div class="out"><pre id="ex-svg">import { roundPath, svgToDataUri } from &quot;./svg.js&quot;;
+
+roundPath(&quot;M 15.535534,8.4644661 13.414214,13.414214 Z&quot;, 2);
+// &quot;M15.54 8.46 13.41 13.41Z&quot;
+
+icon.style.backgroundImage = `url(&quot;${svgToDataUri(svgText)}&quot;)`;</pre><button class="btn small" data-copy="#ex-svg">Copy</button></div>
+  <div class="scroll"><table><thead><tr><th>Function</th><th>What it gives you</th></tr></thead><tbody><tr><td><code>roundPath(d, places)</code></td><td>The same path with every number rounded to <code>places</code> decimals. Reads arc flags correctly. Returns the input unchanged if it cannot be read.</td></tr><tr><td><code>svgToDataUri(svg)</code></td><td>A data:image/svg+xml address, escaped only where browsers need it, so it stays readable and short.</td></tr></tbody></table></div>
+  
+  <div class="row"><a class="btn primary" href="/lib/svg.js" download>Download svg.js</a><a class="btn" href="/lib/svg.js">Read the source</a></div>
+</section>
+
+<footer class="foot">Plain ES modules for current browsers. Each file carries its licence line at the top. More in the <a href="/?kind=lib">Quartifex Lab library</a>.</footer>
+</div>
+<script type="module">
+import { copyButtons } from "/tools/_shared/tool.js";
+copyButtons();
+</script>
+</body>
+</html>

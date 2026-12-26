@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Iris: colour scale and contrast, from the Quartifex Lab</title>
+<meta name="description" content="One colour in, an eleven-step scale out, with every pairing checked for contrast. Built in OKLCH, so the steps look evenly spaced to the eye.">
+<link rel="canonical" href="https://lab.quartifex.com/tools/iris/index.html">
+<link rel="stylesheet" href="/tools/_shared/tool.css">
+<style>#scale{display:grid;grid-template-columns:repeat(11,minmax(0,1fr));border-radius:12px;overflow:hidden}.chip{display:grid;align-content:end;gap:2px;height:132px;padding:8px 6px;border:0;font:inherit;text-align:left;cursor:pointer}.chip b{font-size:13px}.chip span{font:11px var(--mono);overflow:hidden}.g{display:grid;grid-template-columns:44px repeat(11,minmax(40px,1fr));gap:2px;margin-bottom:2px;min-width:520px}.g>span:first-child,.g.head span{display:grid;place-items:center;color:var(--muted);font-size:12px}.cell{display:grid;place-items:center;height:34px;border-radius:4px;font:600 12px Satoshi,sans-serif;font-variant-numeric:tabular-nums}.cell.large{font-weight:500;opacity:.8}@media(max-width:700px){#scale{grid-template-columns:repeat(4,minmax(0,1fr))}.chip{height:76px}}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Lab"><a href="/?kind=lib">Quartifex Lab library</a><span>Runs in your browser. Nothing is uploaded.</span></nav>
+<header class="head"><h1>Iris</h1><p>One colour in, an eleven-step scale out, with every pairing checked for contrast. Built in OKLCH, so the steps look evenly spaced to the eye.</p></header>
+<main class="work">
+  <div class="stack">
+    <section class="panel" aria-label="Colour">
+      <div class="row"><input type="color" id="pick" value="#2747d8" aria-label="Pick a colour"><label class="field" style="flex:1"><span class="sr">Hex colour</span><input type="text" id="hex" value="#2747d8" spellcheck="false" aria-label="Hex colour"></label></div>
+      <label class="field"><span>Name</span><input type="text" id="name" value="brand" spellcheck="false"></label>
+      <label class="field"><span>Write colours as</span><select id="format"><option value="hex">Hex</option><option value="oklch">OKLCH</option></select></label>
+      <p class="note" id="where"></p>
+    </section>
+    <section class="panel" aria-label="Code">
+      <div class="row" id="formats">
+        <button class="btn small" data-tab="css" aria-pressed="true">CSS variables</button>
+        <button class="btn small" data-tab="tailwind" aria-pressed="false">Tailwind</button>
+        <button class="btn small" data-tab="json" aria-pressed="false">JSON</button>
+      </div>
+      <div class="out"><pre id="code"></pre><button class="btn small" data-copy="#code">Copy</button></div>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-label="Scale">
+      <div id="scale"></div>
+      <p class="note">Select a step to copy its colour.</p>
+    </section>
+    <section class="panel" aria-label="Contrast">
+      <h2>Which step reads on which</h2>
+      <div class="scroll"><div id="grid" role="table" aria-label="Contrast between steps"></div></div>
+      <p class="note">Each square is text in the column's colour on the row's colour, with the contrast ratio. 4.5 or more passes for body text; 3 or more, shown fainter, passes for large text and icons. A square with no number fails both.</p>
+    </section>
+  </div>
+</main>
+<footer class="foot">One of the tools in the <a href="/?kind=lib">Quartifex Lab library</a>. The maths is in <a href="/lib/index.html#colour">colour.js</a>, which you can use on its own.</footer>
+</div>
+<script type="module">
+import { contrast, parseHex, scale } from "/lib/colour.js";
+import { $, $$, controls, copyButtons, tabs } from "/tools/_shared/tool.js";
+
+let steps = [];
+const write = (s) =>
+  $("#format").value === "oklch"
+    ? `oklch(${(s.oklch[0] * 100).toFixed(1)}% ${s.oklch[1].toFixed(3)} ${s.oklch[2].toFixed(1)})`
+    : s.hex;
+const name = () => ($("#name").value.trim() || "brand").toLowerCase().replace(/[^\w-]/g, "-");
+
+function code(tab) {
+  const n = name();
+  if (tab === "tailwind") return `@theme {\n${steps.map((s) => `  --color-${n}-${s.step}: ${write(s)};`).join("\n")}\n}`;
+  if (tab === "json") return JSON.stringify({ [n]: Object.fromEntries(steps.map((s) => [s.step, write(s)])) }, null, 2);
+  return `:root {\n${steps.map((s) => `  --${n}-${s.step}: ${write(s)};`).join("\n")}\n}`;
+}
+const currentTab = tabs($("#formats"), (tab) => {
+  $("#code").textContent = code(tab);
+});
+
+function update(input) {
+  if (input?.id === "pick") $("#hex").value = $("#pick").value;
+  const hex = $("#hex").value.trim();
+  const rgb = parseHex(hex);
+  if (!rgb) {
+    $("#where").textContent = "That is not a hex colour. Try something like #2747d8.";
+    $("#where").className = "note bad";
+    return;
+  }
+  steps = scale(hex);
+  const base = steps.find((s) => s.base);
+  if (input?.id !== "pick") $("#pick").value = base.hex;
+  $("#where").className = "note";
+  $("#where").textContent = `Your colour sits at step ${base.step}, unchanged. The other steps share its hue.`;
+  const ink = (h) => (contrast(h, "#ffffff") >= contrast(h, "#000000") ? "#ffffff" : "#000000");
+  $("#scale").innerHTML = steps
+    .map((s) => `<button class="chip" data-hex="${s.hex}" style="background:${s.hex};color:${ink(s.hex)}"><b>${s.step}${s.base ? " ●" : ""}</b><span>${s.hex}</span></button>`)
+    .join("");
+  for (const chip of $$(".chip")) {
+    chip.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(chip.dataset.hex).catch(() => {});
+      const label = chip.lastElementChild;
+      label.textContent = "Copied";
+      setTimeout(() => { label.textContent = chip.dataset.hex; }, 1200);
+    });
+  }
+  $("#grid").innerHTML =
+    `<div class="g head"><span></span>${steps.map((s) => `<span>${s.step}</span>`).join("")}</div>` +
+    steps
+      .map((bg) => `<div class="g"><span>${bg.step}</span>${steps
+        .map((fg) => {
+          const r = contrast(bg.hex, fg.hex);
+          return `<span class="cell${r >= 4.5 ? " pass" : r >= 3 ? " large" : ""}" style="background:${bg.hex};color:${fg.hex}" title="${fg.step} on ${bg.step}: ${r.toFixed(2)} to 1">${r >= 3 ? r.toFixed(1) : ""}</span>`;
+        })
+        .join("")}</div>`)
+      .join("");
+  $("#code").textContent = code(currentTab());
+}
+copyButtons();
+controls(update);
+update();
+
+</script>
+</body>
+</html>

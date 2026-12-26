@@ -39,9 +39,9 @@ export default async function Home({ searchParams }: { searchParams: SearchParam
               Cinematic launch kit, built in the open.
             </h1>
             <p className={styles.lede}>
-              One library: full-screen works that run live on your graphics card, and the Matterism
-              Kit, a design language of poured matter. Browse freely; sign in to save what you like
-              and raise a ticket.
+              One library: working tools and small code modules to take away, design kits to build
+              with, and full-screen works that run live on your graphics card. Browse freely; sign
+              in to save what you like and raise a ticket.
             </p>
             <div className={styles.cta}>
               <Button href="#catalog" cta>

@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pressa: resize and convert images, from the Quartifex Lab</title>
+<meta name="description" content="Shrink and convert a batch of images without sending them anywhere. Drop them in, pick a format and a size, and take them back one at a time or as a zip.">
+<link rel="canonical" href="https://lab.quartifex.com/tools/pressa/index.html">
+<link rel="stylesheet" href="/tools/_shared/tool.css">
+<style>.thumb{width:48px;height:48px;object-fit:contain;border-radius:6px;display:block}.name{max-width:220px;overflow-wrap:anywhere}.down{color:var(--accent)}.up{color:var(--warn)}.bad{color:var(--bad)}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Lab"><a href="/?kind=lib">Quartifex Lab library</a><span>Runs in your browser. Nothing is uploaded.</span></nav>
+<header class="head"><h1>Pressa</h1><p>Shrink and convert a batch of images without sending them anywhere. Drop them in, pick a format and a size, and take them back one at a time or as a zip.</p></header>
+<main class="work">
+  <div class="stack">
+    <section class="panel" aria-label="Images">
+      <label class="drop" id="drop"><input type="file" accept="image/*" multiple><strong>Drop images here</strong><span>or select to choose them. PNG, JPEG, WebP, AVIF, GIF or SVG.</span></label>
+    </section>
+    <section class="panel" aria-label="Settings">
+      <label class="field"><span>Save as</span><select id="format"></select></label>
+      <label class="field" id="qualityField"><span>Quality <output data-for="quality"></output></span><input type="range" id="quality" min="30" max="100" value="80"></label>
+      <label class="field"><span>Longest side, px (blank keeps the size)</span><input type="number" id="longest" min="16" max="12000" placeholder="1600" value="1600"></label>
+      <p class="note" id="formatNote"></p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-label="Results">
+      <dl class="facts">
+        <div><dt>Images</dt><dd id="count">0</dd></div>
+        <div><dt>Before</dt><dd id="before">0 B</dd></div>
+        <div><dt>After</dt><dd id="after">0 B</dd></div>
+        <div><dt>Saved</dt><dd id="saved">0%</dd></div>
+      </dl>
+      <div class="row"><button class="btn primary" id="all" disabled>Download all as a zip</button><button class="btn" id="clear" disabled>Remove all</button></div>
+      <div class="scroll"><table><thead><tr><th></th><th>Image</th><th class="num">Before</th><th class="num">After</th><th class="num">Size</th><th></th></tr></thead><tbody id="rows"><tr><td colspan="6" class="note">Nothing here yet. Add images to see what they shrink to.</td></tr></tbody></table></div>
+    </section>
+  </div>
+</main>
+<footer class="foot">One of the tools in the <a href="/?kind=lib">Quartifex Lab library</a>. The zip is written by <a href="/lib/index.html#zip">zip.js</a>, which you can use on its own.</footer>
+</div>
+<script type="module">
+import { zip } from "/lib/zip.js";
+import { $, bytes, controls, debounce, download, drop, resample, toBlob } from "/tools/_shared/tool.js";
+
+const FORMATS = [["image/webp", "WebP", "webp"], ["image/jpeg", "JPEG", "jpg"], ["image/png", "PNG", "png"], ["image/avif", "AVIF", "avif"]];
+const items = [];
+let run = 0;
+
+// Offer only the formats this browser can write.
+const probe = document.createElement("canvas");
+probe.width = probe.height = 2;
+for (const [type, label] of FORMATS) {
+  const blob = await toBlob(probe, type, 0.8);
+  if (blob?.type === type) $("#format").insertAdjacentHTML("beforeend", `<option value="${type}">${label}</option>`);
+}
+
+const ext = () => FORMATS.find((f) => f[0] === $("#format").value)[2];
+const outName = (item) => `${item.file.name.replace(/\.[^.]+$/, "")}.${ext()}`;
+
+async function decode(file) {
+  try {
+    return await createImageBitmap(file, { imageOrientation: "from-image" });
+  } catch {
+    // SVG and a few other formats only decode through an image element.
+    const img = new Image();
+    img.src = URL.createObjectURL(file);
+    await img.decode();
+    const w = img.naturalWidth || 1024;
+    const h = img.naturalHeight || 1024;
+    const canvas = document.createElement("canvas");
+    canvas.width = w;
+    canvas.height = h;
+    canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+    URL.revokeObjectURL(img.src);
+    return canvas;
+  }
+}
+
+async function encode(item) {
+  const type = $("#format").value;
+  const longest = +$("#longest").value || Infinity;
+  const { width, height } = item.image;
+  const k = Math.min(1, longest / Math.max(width, height));
+  const w = Math.max(1, Math.round(width * k));
+  const h = Math.max(1, Math.round(height * k));
+  const canvas = resample(item.image, w, h);
+  if (type === "image/jpeg") {
+    // JPEG has no transparency, so put the picture on white.
+    const flat = document.createElement("canvas");
+    flat.width = w;
+    flat.height = h;
+    const c = flat.getContext("2d");
+    c.fillStyle = "#fff";
+    c.fillRect(0, 0, w, h);
+    c.drawImage(canvas, 0, 0);
+    item.blob = await toBlob(flat, type, $("#quality").value / 100);
+  } else {
+    item.blob = await toBlob(canvas, type, $("#quality").value / 100);
+  }
+  item.w = w;
+  item.h = h;
+}
+
+function render() {
+  const before = items.reduce((n, i) => n + i.file.size, 0);
+  const after = items.reduce((n, i) => n + (i.blob?.size ?? 0), 0);
+  $("#count").textContent = items.length;
+  $("#before").textContent = bytes(before);
+  $("#after").textContent = bytes(after);
+  $("#saved").textContent = before && after ? `${Math.round((1 - after / before) * 100)}%` : "0%";
+  $("#all").disabled = $("#clear").disabled = !items.some((i) => i.blob);
+  const rows = $("#rows");
+  if (!items.length) {
+    rows.innerHTML = '<tr><td colspan="6" class="note">Nothing here yet. Add images to see what they shrink to.</td></tr>';
+    return;
+  }
+  rows.innerHTML = "";
+  for (const item of items) {
+    const tr = document.createElement("tr");
+    const change = item.blob ? Math.round((item.blob.size / item.file.size - 1) * 100) : 0;
+    tr.innerHTML = `<td><img class="thumb checker" alt="" src="${item.thumb}"></td><td class="name"></td><td class="num">${bytes(item.file.size)}</td><td class="num">${item.error ? "" : item.blob ? `${bytes(item.blob.size)}<br><span class="${change > 0 ? "up" : "down"}">${change > 0 ? "+" : ""}${change}%</span>` : "Working"}</td><td class="num">${item.w ? `${item.w} × ${item.h}` : ""}</td><td class="num"></td>`;
+    tr.children[1].textContent = item.error ?? item.file.name;
+    if (item.error) tr.children[1].classList.add("bad");
+    if (item.blob) {
+      const button = document.createElement("button");
+      button.className = "btn small";
+      button.textContent = "Download";
+      button.addEventListener("click", () => download(item.blob, outName(item)));
+      tr.lastElementChild.append(button);
+    }
+    rows.append(tr);
+  }
+}
+
+async function encodeAll() {
+  const mine = ++run;
+  for (const item of items) item.blob = null;
+  render();
+  for (const item of items) {
+    if (item.error) continue;
+    await encode(item);
+    if (mine !== run) return;
+    render();
+  }
+}
+
+async function add(files) {
+  for (const file of files) {
+    const item = { file };
+    try {
+      item.image = await decode(file);
+      item.thumb = resample(item.image, 96, Math.max(1, Math.round((96 * item.image.height) / item.image.width))).toDataURL("image/webp", 0.7);
+    } catch {
+      item.error = `${file.name} could not be read as an image.`;
+      item.thumb = "data:,";
+    }
+    items.push(item);
+  }
+  encodeAll();
+}
+
+function settings() {
+  const type = $("#format").value;
+  $("#qualityField").hidden = type === "image/png";
+  $("#formatNote").textContent =
+    type === "image/png" ? "PNG keeps every pixel exactly, so it suits flat graphics and screenshots more than photos."
+    : type === "image/jpeg" ? "JPEG has no transparency. See-through areas become white."
+    : type === "image/avif" ? "AVIF is the smallest for photos and opens in every current browser."
+    : "WebP keeps transparency and opens in every current browser.";
+}
+
+$("#all").addEventListener("click", async () => {
+  const seen = new Map();
+  const files = [];
+  for (const item of items.filter((i) => i.blob)) {
+    let name = outName(item);
+    const n = seen.get(name) ?? 0;
+    seen.set(name, n + 1);
+    if (n) name = name.replace(/(\.[^.]+)$/, `-${n + 1}$1`);
+    files.push({ name, data: await item.blob.arrayBuffer() });
+  }
+  download(zip(files), "pressa-images.zip");
+});
+$("#clear").addEventListener("click", () => {
+  run++;
+  items.length = 0;
+  render();
+});
+drop($("#drop"), add);
+const again = debounce(encodeAll, 250);
+controls(() => {
+  settings();
+  // What is on screen no longer matches the settings, so withdraw it until it is redone.
+  run++;
+  for (const item of items) item.blob = null;
+  render();
+  again();
+});
+settings();
+
+</script>
+</body>
+</html>

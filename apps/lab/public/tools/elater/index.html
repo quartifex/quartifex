@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Elater: spring easing for CSS, from the Quartifex Lab</title>
+<meta name="description" content="Tune a spring by feel and take it away as one line of CSS. The easing is the spring&#x27;s real motion, not a curve that looks like one.">
+<link rel="canonical" href="https://lab.quartifex.com/tools/elater/index.html">
+<link rel="stylesheet" href="/tools/_shared/tool.css">
+<style>#plot{width:100%;height:auto;border-radius:10px;background:#090b0a}.stage{padding:10px;border-radius:10px;background:#090b0a}.puck{width:44px;height:44px;border-radius:10px;background:var(--accent)}code{font-family:var(--mono);font-size:.92em}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Lab"><a href="/?kind=lib">Quartifex Lab library</a><span>Runs in your browser. Nothing is uploaded.</span></nav>
+<header class="head"><h1>Elater</h1><p>Tune a spring by feel and take it away as one line of CSS. The easing is the spring&#x27;s real motion, not a curve that looks like one.</p></header>
+<main class="work">
+  <div class="stack">
+    <section class="panel" aria-label="Spring">
+      <div class="row" id="presets">
+        <button class="btn small" data-preset="120,20,1,0">Gentle</button>
+        <button class="btn small" data-preset="300,30,1,0">Snappy</button>
+        <button class="btn small" data-preset="300,10,1,0">Bouncy</button>
+        <button class="btn small" data-preset="180,30,3,0">Heavy</button>
+      </div>
+      <label class="field"><span>Stiffness <output data-for="stiffness"></output></span><input type="range" id="stiffness" min="20" max="600" step="1" value="300"></label>
+      <label class="field"><span>Damping <output data-for="damping"></output></span><input type="range" id="damping" min="1" max="80" step="0.5" value="10"></label>
+      <label class="field"><span>Mass <output data-for="mass"></output></span><input type="range" id="mass" min="0.2" max="5" step="0.1" value="1"></label>
+      <label class="field"><span>Starting speed <output data-for="velocity"></output></span><input type="range" id="velocity" min="-10" max="20" step="0.5" value="0"></label>
+      <p class="note">Stiffness pulls towards the target, damping slows it, mass makes it lazy. A starting speed carries on a flick or a drag.</p>
+    </section>
+    <section class="panel" aria-label="What you get">
+      <dl class="facts">
+        <div><dt>Lasts</dt><dd id="lasts"></dd></div>
+        <div><dt>Overshoots by</dt><dd id="over"></dd></div>
+        <div><dt>Points in the easing</dt><dd id="stops"></dd></div>
+      </dl>
+      <p class="note" id="kind"></p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-label="Preview">
+      <svg id="plot" viewBox="0 0 640 240" role="img" aria-label="The spring's position over time"></svg>
+      <div class="stage"><div class="puck" id="puck"></div></div>
+      <div class="row"><button class="btn primary" id="play">Play</button><span class="note">The square moves with the CSS below, so what you see is what you ship.</span></div>
+    </section>
+    <section class="panel" aria-label="Code">
+      <div class="row" id="formats">
+        <button class="btn small" data-tab="css" aria-pressed="true">CSS</button>
+        <button class="btn small" data-tab="vars" aria-pressed="false">CSS variables</button>
+        <button class="btn small" data-tab="js" aria-pressed="false">JavaScript</button>
+      </div>
+      <div class="out"><pre id="code"></pre><button class="btn small" data-copy="#code">Copy</button></div>
+      <p class="note">The <code>linear()</code> easing works in current Chrome, Edge and Firefox, and in Safari from 17.2. The plain line before it is what older browsers use.</p>
+    </section>
+  </div>
+</main>
+<footer class="foot">One of the tools in the <a href="/?kind=lib">Quartifex Lab library</a>. The maths is in <a href="/lib/index.html#spring">spring.js</a>, which you can use on its own.</footer>
+</div>
+<script type="module">
+import { springAt, springDuration, springEasing } from "/lib/spring.js";
+import { $, $$, controls, copyButtons, tabs } from "/tools/_shared/tool.js";
+
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let result;
+let side = false;
+
+const read = () => ({
+  stiffness: +$("#stiffness").value,
+  damping: +$("#damping").value,
+  mass: +$("#mass").value,
+  velocity: +$("#velocity").value,
+});
+
+function plot(spring, seconds, easing) {
+  const W = 640, H = 240, pad = 14;
+  const ys = [];
+  for (let i = 0; i <= 240; i++) ys.push(springAt((i / 240) * seconds, spring));
+  const top = Math.max(1.12, ...ys) , bottom = Math.min(-0.06, ...ys);
+  const x = (u) => pad + u * (W - pad * 2);
+  const y = (v) => H - pad - ((v - bottom) / (top - bottom)) * (H - pad * 2);
+  const line = ys.map((v, i) => `${i ? "L" : "M"}${x(i / 240).toFixed(1)} ${y(v).toFixed(1)}`).join("");
+  const stops = easing.slice(7, -1).split(", ").map((part, i, all) => {
+    const [v, at] = part.split(" ");
+    return [at ? parseFloat(at) / 100 : i ? 1 : 0, +v];
+  });
+  $("#plot").innerHTML =
+    `<line x1="${pad}" x2="${W - pad}" y1="${y(1)}" y2="${y(1)}" stroke="#2b3130" stroke-dasharray="4 5"/>` +
+    `<line x1="${pad}" x2="${W - pad}" y1="${y(0)}" y2="${y(0)}" stroke="#2b3130"/>` +
+    `<path d="${line}" fill="none" stroke="#3ec9b0" stroke-width="2.5" stroke-linejoin="round"/>` +
+    stops.map(([u, v]) => `<circle cx="${x(u).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.6" fill="#eef2f0"/>`).join("");
+  return Math.max(...ys);
+}
+
+function code(format) {
+  const { easing, duration } = result;
+  if (format === "vars")
+    return `:root {\n  --spring: ${easing};\n  --spring-time: ${duration}ms;\n}\n\n.thing {\n  transition: transform var(--spring-time) var(--spring);\n}`;
+  if (format === "js")
+    return `element.animate(\n  { transform: ["translateX(0)", "translateX(240px)"] },\n  { duration: ${duration}, easing: "${easing}", fill: "forwards" },\n);`;
+  return `.thing {\n  transition: transform ${duration}ms ease-out;\n  transition: transform ${duration}ms ${easing};\n}`;
+}
+
+function play() {
+  const puck = $("#puck");
+  const reach = puck.parentElement.clientWidth - puck.offsetWidth;
+  const from = side ? reach : 0;
+  side = !side;
+  const to = side ? reach : 0;
+  puck.animate(
+    { transform: [`translateX(${from}px)`, `translateX(${to}px)`] },
+    { duration: result.duration, easing: result.easing, fill: "forwards" },
+  );
+}
+
+const currentTab = tabs($("#formats"), (name) => {
+  if (result) $("#code").textContent = code(name);
+});
+
+function update(input) {
+  const spring = read();
+  result = springEasing(spring);
+  const seconds = springDuration(spring);
+  const peak = plot(spring, seconds, result.easing);
+  const zeta = spring.damping / (2 * Math.sqrt(spring.stiffness * spring.mass));
+  $("#lasts").textContent = `${result.duration} ms`;
+  $("#over").textContent = peak > 1.0005 ? `${((peak - 1) * 100).toFixed(1)}%` : "nothing";
+  $("#stops").textContent = result.easing.split(",").length;
+  $("#kind").textContent =
+    zeta < 1
+      ? `Damping ratio ${zeta.toFixed(2)}: it passes the target and comes back.`
+      : `Damping ratio ${zeta.toFixed(2)}: it arrives without passing the target.`;
+  $("#code").textContent = code(currentTab());
+  if (input && !still) play();
+}
+
+for (const button of $$("[data-preset]")) {
+  button.addEventListener("click", () => {
+    const [k, c, m, v] = button.dataset.preset.split(",");
+    $("#stiffness").value = k;
+    $("#damping").value = c;
+    $("#mass").value = m;
+    $("#velocity").value = v;
+    $("#stiffness").dispatchEvent(new Event("input", { bubbles: true }));
+  });
+}
+$("#play").addEventListener("click", play);
+copyButtons();
+controls(update);
+update();
+
+</script>
+</body>
+</html>

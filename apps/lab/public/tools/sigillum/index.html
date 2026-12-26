@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sigillum: favicon and app icon set, from the Quartifex Lab</title>
+<meta name="description" content="One logo in, the whole icon set out: the favicon, the home-screen icons, the manifest and the lines to paste into your page.">
+<link rel="canonical" href="https://lab.quartifex.com/tools/sigillum/index.html">
+<link rel="stylesheet" href="/tools/_shared/tool.css">
+<style>.shots{display:flex;flex-wrap:wrap;align-items:end;gap:20px}.shots figure{margin:0;display:grid;justify-items:center;gap:8px;padding:8px;border-radius:10px}.shots figcaption{color:var(--muted);font-size:13px}.shots img{display:block;image-rendering:auto}.round img{border-radius:22%}.circle img{border-radius:50%}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Lab"><a href="/?kind=lib">Quartifex Lab library</a><span>Runs in your browser. Nothing is uploaded.</span></nav>
+<header class="head"><h1>Sigillum</h1><p>One logo in, the whole icon set out: the favicon, the home-screen icons, the manifest and the lines to paste into your page.</p></header>
+<main class="work">
+  <div class="stack">
+    <section class="panel" aria-label="Logo">
+      <label class="drop" id="drop"><input type="file" accept="image/*"><strong>Drop your logo here</strong><span>A square SVG or a PNG of 512 px or more works best.</span></label>
+      <p class="note" id="source">Showing a sample mark until you add yours.</p>
+    </section>
+    <section class="panel" aria-label="Settings">
+      <label class="field"><span>Site or app name</span><input type="text" id="name" value="My site"></label>
+      <div class="pair">
+        <label class="field"><span>Background</span><input type="color" id="bg" value="#101413"></label>
+        <label class="field"><span>Theme colour</span><input type="color" id="theme" value="#3ec9b0"></label>
+      </div>
+      <label class="check"><input type="checkbox" id="clear" checked><span>Keep the browser-tab icon see-through</span></label>
+      <label class="field"><span>Space around the logo <output data-for="pad" data-unit="%"></output></span><input type="range" id="pad" min="0" max="30" value="10"></label>
+      <p class="note">Phone home screens need a solid background, so the larger icons always use it. The maskable icon gets extra space because Android trims it to a circle or a rounded square.</p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-label="Preview">
+      <div class="shots" id="shots"></div>
+      <div class="row"><button class="btn primary" id="zip">Download the icon set</button><span class="note" id="total"></span></div>
+    </section>
+    <section class="panel" aria-label="Code">
+      <h2>Paste into your page's head</h2>
+      <div class="out"><pre id="code"></pre><button class="btn small" data-copy="#code">Copy</button></div>
+      <p class="note">Put the files from the zip at the top level of your site, next to your home page.</p>
+    </section>
+  </div>
+</main>
+<footer class="foot">One of the tools in the <a href="/?kind=lib">Quartifex Lab library</a>. The zip is written by <a href="/lib/index.html#zip">zip.js</a>, which you can use on its own.</footer>
+</div>
+<script type="module">
+import { zip } from "/lib/zip.js";
+import { $, bytes, controls, copyButtons, debounce, download, drop, resample, toBlob } from "/tools/_shared/tool.js";
+
+const SAMPLE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path fill="#3ec9b0" d="M32 4 58 19v26L32 60 6 45V19z"/><path fill="#04201b" d="M32 18 46 26v12L32 46 18 38V26z"/></svg>`;
+let image;
+let svgSource = null;
+let files = [];
+
+async function load(blob) {
+  const img = new Image();
+  img.src = URL.createObjectURL(blob);
+  await img.decode();
+  const side = 1024;
+  const w = img.naturalWidth || side;
+  const h = img.naturalHeight || side;
+  const k = side / Math.max(w, h);
+  const canvas = document.createElement("canvas");
+  canvas.width = Math.round(w * k);
+  canvas.height = Math.round(h * k);
+  canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+  URL.revokeObjectURL(img.src);
+  return canvas;
+}
+
+function icon(size, { solid, pad }) {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = size;
+  const c = canvas.getContext("2d");
+  if (solid) {
+    c.fillStyle = $("#bg").value;
+    c.fillRect(0, 0, size, size);
+  }
+  const room = size * (1 - (pad * 2) / 100);
+  const k = Math.min(room / image.width, room / image.height);
+  const w = Math.max(1, Math.round(image.width * k));
+  const h = Math.max(1, Math.round(image.height * k));
+  c.drawImage(resample(image, w, h), Math.round((size - w) / 2), Math.round((size - h) / 2));
+  return canvas;
+}
+
+// An .ico file is a small index followed by the images, which may be PNGs.
+function ico(pngs) {
+  const head = new DataView(new ArrayBuffer(6 + 16 * pngs.length));
+  head.setUint16(2, 1, true);
+  head.setUint16(4, pngs.length, true);
+  let offset = head.byteLength;
+  pngs.forEach(({ size, data }, i) => {
+    const at = 6 + i * 16;
+    head.setUint8(at, size >= 256 ? 0 : size);
+    head.setUint8(at + 1, size >= 256 ? 0 : size);
+    head.setUint16(at + 4, 1, true);
+    head.setUint16(at + 6, 32, true);
+    head.setUint32(at + 8, data.byteLength, true);
+    head.setUint32(at + 12, offset, true);
+    offset += data.byteLength;
+  });
+  const out = new Uint8Array(offset);
+  out.set(new Uint8Array(head.buffer), 0);
+  let at = head.byteLength;
+  for (const { data } of pngs) {
+    out.set(new Uint8Array(data), at);
+    at += data.byteLength;
+  }
+  return out;
+}
+
+const png = async (canvas) => (await toBlob(canvas, "image/png")).arrayBuffer();
+
+async function build() {
+  const pad = +$("#pad").value;
+  const tab = { solid: !$("#clear").checked, pad };
+  const name = $("#name").value.trim() || "My site";
+  const small = [];
+  for (const size of [16, 32, 48]) small.push({ size, data: await png(icon(size, tab)) });
+  const apple = icon(180, { solid: true, pad });
+  const maskable = icon(512, { solid: true, pad: Math.max(pad, 20) });
+  const manifest = {
+    name,
+    short_name: name.slice(0, 12),
+    icons: [
+      { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+      { src: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { src: "/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+    ],
+    theme_color: $("#theme").value,
+    background_color: $("#bg").value,
+    display: "standalone",
+  };
+  files = [
+    { name: "favicon.ico", data: ico(small) },
+    { name: "apple-touch-icon.png", data: await png(apple) },
+    { name: "icon-192.png", data: await png(icon(192, { solid: true, pad })) },
+    { name: "icon-512.png", data: await png(icon(512, { solid: true, pad })) },
+    { name: "icon-maskable-512.png", data: await png(maskable) },
+    { name: "site.webmanifest", data: JSON.stringify(manifest, null, 2) },
+  ];
+  if (svgSource) files.splice(1, 0, { name: "icon.svg", data: svgSource });
+  const lines = [
+    '<link rel="icon" href="/favicon.ico" sizes="48x48">',
+    svgSource ? '<link rel="icon" href="/icon.svg" type="image/svg+xml">' : null,
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png">',
+    '<link rel="manifest" href="/site.webmanifest">',
+    `<meta name="theme-color" content="${$("#theme").value}">`,
+  ].filter(Boolean);
+  $("#code").textContent = lines.join("\n");
+  const shots = $("#shots");
+  shots.innerHTML = "";
+  const show = (canvas, label, cls = "") => {
+    const figure = document.createElement("figure");
+    figure.className = cls;
+    const view = document.createElement("img");
+    view.src = canvas.toDataURL();
+    view.alt = "";
+    view.style.width = `${Math.min(canvas.width, 120)}px`;
+    const caption = document.createElement("figcaption");
+    caption.textContent = label;
+    figure.append(view, caption);
+    shots.append(figure);
+  };
+  show(icon(16, tab), "Tab, 16", "checker");
+  show(icon(32, tab), "Tab, 32", "checker");
+  show(icon(48, tab), "Tab, 48", "checker");
+  show(apple, "iPhone, 180", "round");
+  show(maskable, "Android, maskable", "circle");
+  show(icon(512, { solid: true, pad }), "Install, 512");
+  const size = files.reduce((n, f) => n + (f.data.byteLength ?? f.data.length), 0);
+  $("#total").textContent = `${files.length} files, ${bytes(size)}`;
+}
+
+drop($("#drop"), async ([file]) => {
+  try {
+    image = await load(file);
+    svgSource = file.type === "image/svg+xml" ? await file.text() : null;
+    $("#source").className = "note";
+    $("#source").textContent = `Using ${file.name}.`;
+    build();
+  } catch {
+    $("#source").className = "note bad";
+    $("#source").textContent = `${file.name} could not be read as an image. Try a PNG or an SVG.`;
+  }
+});
+$("#zip").addEventListener("click", () => download(zip(files), "icons.zip"));
+copyButtons();
+controls(debounce(build, 120));
+image = await load(new Blob([SAMPLE], { type: "image/svg+xml" }));
+svgSource = SAMPLE;
+await build();
+
+</script>
+</body>
+</html>

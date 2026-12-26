@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lima: clean an SVG for code, from the Quartifex Lab</title>
+<meta name="description" content="Paste an SVG from a design tool and get one fit for code: the editor&#x27;s leftovers removed, the numbers shortened, and ready as a file, a CSS background or a React component.">
+<link rel="canonical" href="https://lab.quartifex.com/tools/lima/index.html">
+<link rel="stylesheet" href="/tools/_shared/tool.css">
+<style>figure{margin:0;display:grid;gap:8px}figcaption{color:var(--muted);font-size:14px}.frame{display:grid;place-items:center;aspect-ratio:1;border-radius:10px;padding:16px;color:var(--ink)}.frame img{width:100%;height:100%;object-fit:contain}textarea{min-height:220px}code{font-family:var(--mono);font-size:.92em}</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top" aria-label="Lab"><a href="/?kind=lib">Quartifex Lab library</a><span>Runs in your browser. Nothing is uploaded.</span></nav>
+<header class="head"><h1>Lima</h1><p>Paste an SVG from a design tool and get one fit for code: the editor&#x27;s leftovers removed, the numbers shortened, and ready as a file, a CSS background or a React component.</p></header>
+<main class="work">
+  <div class="stack">
+    <section class="panel" aria-label="SVG">
+      <label class="drop" id="drop"><input type="file" accept=".svg,image/svg+xml"><strong>Drop an SVG file here</strong><span>or paste its code below.</span></label>
+      <label class="field"><span>SVG code</span><textarea id="input" spellcheck="false"></textarea></label>
+    </section>
+    <section class="panel" aria-label="Settings">
+      <label class="field"><span>Decimal places <output data-for="places"></output></span><input type="range" id="places" min="0" max="4" value="2"></label>
+      <label class="check"><input type="checkbox" id="size" checked><span>Remove width and height, keep the viewBox</span></label>
+      <label class="check"><input type="checkbox" id="current"><span>Take its colour from the text around it</span></label>
+      <label class="check"><input type="checkbox" id="title"><span>Remove the title and description</span></label>
+      <p class="note">Taking colour from the text suits one-colour icons: every fill and stroke becomes <code>currentColor</code>.</p>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel" aria-label="Result">
+      <div class="pair">
+        <figure><div class="frame checker" id="before"></div><figcaption>Before, <span id="beforeSize"></span></figcaption></figure>
+        <figure><div class="frame checker" id="after"></div><figcaption>After, <span id="afterSize"></span></figcaption></figure>
+      </div>
+      <p class="note" id="status"></p>
+    </section>
+    <section class="panel" aria-label="Code">
+      <div class="row" id="formats">
+        <button class="btn small" data-tab="svg" aria-pressed="true">SVG</button>
+        <button class="btn small" data-tab="css" aria-pressed="false">CSS background</button>
+        <button class="btn small" data-tab="jsx" aria-pressed="false">React</button>
+        <button class="btn small" id="save">Download .svg</button>
+      </div>
+      <div class="out"><pre id="code"></pre><button class="btn small" data-copy="#code">Copy</button></div>
+    </section>
+  </div>
+</main>
+<footer class="foot">One of the tools in the <a href="/?kind=lib">Quartifex Lab library</a>. Path shortening is in <a href="/lib/index.html#svg">svg.js</a>, which you can use on its own.</footer>
+</div>
+<script type="module">
+import { roundPath, svgToDataUri } from "/lib/svg.js";
+import { $, bytes, controls, copyButtons, download, drop, tabs } from "/tools/_shared/tool.js";
+
+const SAMPLE = `<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd" width="96px" height="96px" viewBox="0 0 24.000000 24.000000" version="1.1" id="svg8" inkscape:version="1.2">
+  <sodipodi:namedview id="base" pagecolor="#ffffff" inkscape:zoom="12.5" />
+  <metadata id="metadata5"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"></rdf:RDF></metadata>
+  <title>Compass</title>
+  <g inkscape:label="Layer 1" inkscape:groupmode="layer" id="layer1">
+    <g id="g12"></g>
+    <circle cx="12.000000" cy="12.000000" r="9.250000" style="fill:none;stroke:#1a7f6c;stroke-width:1.500000" id="circle10" />
+    <path d="M 15.535534,8.4644661 13.414214,13.414214 8.4644661,15.535534 10.585786,10.585786 Z" fill="#1a7f6c" id="path14" />
+  </g>
+</svg>`;
+const EDITOR = /^(inkscape|sodipodi|sketch|serif|figma|dc|cc|rdf|xml:space)(:|$)/;
+const NUMERIC = /^(x|y|x1|y1|x2|y2|cx|cy|r|rx|ry|width|height|stroke-width|stroke-miterlimit|opacity|fill-opacity|stroke-opacity|font-size|offset|stroke-dashoffset)$/;
+let cleaned = "";
+
+const short = (text, places) =>
+  text.replace(/-?\d*\.\d+(?:e[-+]?\d+)?/gi, (n) => String(+(+n).toFixed(places)));
+
+function clean(source) {
+  const places = +$("#places").value;
+  const doc = new DOMParser().parseFromString(source, "image/svg+xml");
+  const root = doc.documentElement;
+  if (doc.querySelector("parsererror") || root.localName !== "svg") return null;
+
+  const walker = doc.createTreeWalker(doc, NodeFilter.SHOW_COMMENT | NodeFilter.SHOW_PROCESSING_INSTRUCTION);
+  const junk = [];
+  while (walker.nextNode()) junk.push(walker.currentNode);
+  for (const node of junk) node.remove();
+
+  const used = new Set();
+  for (const el of root.querySelectorAll("*")) {
+    for (const { value } of el.attributes) {
+      for (const [, id] of value.matchAll(/url\(\s*["']?#([^"')\s]+)/g)) used.add(id);
+      if (value.startsWith("#")) used.add(value.slice(1));
+    }
+  }
+  for (const el of root.querySelectorAll("style")) for (const [, id] of el.textContent.matchAll(/#([\w-]+)/g)) used.add(id);
+
+  for (const el of [root, ...root.querySelectorAll("*")]) {
+    if (!el.isConnected && el !== root) continue;
+    if (EDITOR.test(el.nodeName) || el.localName === "metadata" || ($("#title").checked && /^(title|desc)$/.test(el.localName))) {
+      el.remove();
+      continue;
+    }
+    for (const attr of [...el.attributes]) {
+      const { name, value } = attr;
+      if (EDITOR.test(name) || name.startsWith("xmlns:") && /inkscape|sodipodi|sketch|serif|figma|purl|rdf|creativecommons/.test(value)) el.removeAttributeNode(attr);
+      else if (name === "id" && !used.has(value)) el.removeAttribute(name);
+      else if (name === "version" || name === "xml:space" || name === "data-name") el.removeAttribute(name);
+      else if (name === "d") el.setAttribute(name, roundPath(value, places));
+      else if (name === "points" || name === "transform" || name === "viewBox" || name === "stroke-dasharray") el.setAttribute(name, short(value, places).replace(/\s+/g, " ").trim());
+      else if (NUMERIC.test(name) && /^-?[\d.]+(e[-+]?\d+)?(px)?$/i.test(value)) el.setAttribute(name, short(value.replace(/px$/, ""), places));
+    }
+    // Move simple inline styles onto attributes, where they are shorter.
+    const style = el.getAttribute("style");
+    if (style && !/url\(|var\(|!important/.test(style)) {
+      for (const part of style.split(";")) {
+        const at = part.indexOf(":");
+        if (at < 1) continue;
+        const key = part.slice(0, at).trim();
+        const value = part.slice(at + 1).trim();
+        if (!key.startsWith("-") && !EDITOR.test(key)) el.setAttribute(key, NUMERIC.test(key) ? short(value.replace(/px$/, ""), places) : value);
+      }
+      el.removeAttribute("style");
+    }
+    if ($("#current").checked) {
+      for (const name of ["fill", "stroke"]) {
+        const value = el.getAttribute(name);
+        if (value && value !== "none" && !value.startsWith("url(")) el.setAttribute(name, "currentColor");
+      }
+    }
+  }
+  if ($("#current").checked && !root.hasAttribute("fill")) root.setAttribute("fill", "currentColor");
+
+  // Empty groups and groups that say nothing can go.
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const g of root.querySelectorAll("g, defs")) {
+      if (!g.children.length && !g.textContent.trim()) {
+        g.remove();
+        changed = true;
+      } else if (g.localName === "g" && !g.attributes.length) {
+        g.replaceWith(...g.childNodes);
+        changed = true;
+      }
+    }
+  }
+
+  if ($("#size").checked) {
+    const w = parseFloat(root.getAttribute("width"));
+    const h = parseFloat(root.getAttribute("height"));
+    if (!root.hasAttribute("viewBox") && w && h) root.setAttribute("viewBox", `0 0 ${w} ${h}`);
+    if (root.hasAttribute("viewBox")) {
+      root.removeAttribute("width");
+      root.removeAttribute("height");
+    }
+  }
+  return new XMLSerializer()
+    .serializeToString(root)
+    .replace(/>\s+</g, "><")
+    .replace(/\s{2,}/g, " ")
+    .replace(/ \/>/g, "/>")
+    .trim();
+}
+
+function jsx(svg) {
+  const body = svg
+    .replace(/\s(xmlns:xlink|xmlns)="[^"]*"/g, "")
+    .replace(/\sclass=/g, " className=")
+    .replace(/\sxlink:href=/g, " href=")
+    .replace(/\s([a-z]+(?:-[a-z]+)+)=/g, (m, name) => (name.startsWith("data-") || name.startsWith("aria-") ? m : ` ${name.replace(/-([a-z])/g, (_, c) => c.toUpperCase())}=`))
+    .replace(/<svg/, "<svg {...props}")
+    .replace(/></g, ">\n<");
+  let depth = 0;
+  const lines = body.split("\n").map((line) => {
+    if (line.startsWith("</")) depth--;
+    const out = "  ".repeat(Math.max(0, depth) + 2) + line;
+    if (!line.startsWith("</") && !line.endsWith("/>") && !/<\/[^>]+>$/.test(line)) depth++;
+    return out;
+  });
+  return `export const Icon = (props) => {\n  return (\n${lines.join("\n")}\n  );\n};`;
+}
+
+function code(tab) {
+  if (!cleaned) return "";
+  if (tab === "css") return `.icon {\n  background: url("${svgToDataUri(cleaned)}") center / contain no-repeat;\n}`;
+  if (tab === "jsx") return jsx(cleaned);
+  return cleaned;
+}
+const currentTab = tabs($("#formats"), (tab) => {
+  $("#code").textContent = code(tab);
+});
+const show = (id, svg) => {
+  $(id).innerHTML = "";
+  const img = new Image();
+  img.alt = "";
+  img.src = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
+  $(id).append(img);
+};
+
+function update() {
+  const source = $("#input").value.trim();
+  const size = (s) => new Blob([s]).size;
+  const result = source ? clean(source) : null;
+  if (!result) {
+    cleaned = "";
+    $("#status").className = "note bad";
+    $("#status").textContent = source ? "That is not valid SVG. Check that it starts with <svg and that every tag is closed." : "Paste some SVG code to begin.";
+    $("#code").textContent = "";
+    return;
+  }
+  cleaned = result;
+  show("#before", source);
+  show("#after", cleaned);
+  $("#beforeSize").textContent = bytes(size(source));
+  $("#afterSize").textContent = bytes(size(cleaned));
+  $("#status").className = "note";
+  $("#status").textContent = `${Math.round((1 - size(cleaned) / size(source)) * 100)}% smaller. The two pictures should look the same; if they do not, raise the decimal places.`;
+  $("#code").textContent = code(currentTab());
+}
+
+drop($("#drop"), async ([file]) => {
+  $("#input").value = await file.text();
+  update();
+});
+$("#save").addEventListener("click", () => cleaned && download(cleaned, "icon.svg", "image/svg+xml"));
+$("#input").value = SAMPLE;
+copyButtons();
+controls(update);
+update();
+
+</script>
+</body>
+</html>
