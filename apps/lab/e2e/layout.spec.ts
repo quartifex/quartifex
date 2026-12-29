@@ -12,9 +12,7 @@ const built = catalog.filter((e) => e.state === "built");
 const REPO = "https://github.com/quartifex/quartifex";
 
 test.describe("hub chrome", () => {
-  test("links the repository, credits what we build on, and links each built card's source", async ({
-    page,
-  }) => {
+  test("links the repository and credits what we build on", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("repo-link")).toHaveAttribute("href", REPO);
     const credits = page.getByTestId("built-on");
@@ -25,14 +23,6 @@ test.describe("hub chrome", () => {
       "href",
       "https://pmnd.rs/",
     );
-    const sources = page.getByTestId("card-source");
-    await expect(sources).toHaveCount(built.length);
-    await expect(
-      page.getByRole("link", { name: "Source code for heft on GitHub" }),
-    ).toHaveAttribute("href", `${REPO}/tree/main/packages/heft`);
-    await expect(
-      page.getByRole("link", { name: "Source code for frameguide on GitHub" }),
-    ).toHaveAttribute("href", `${REPO}/tree/main/apps/lab/src/seeds/frameguide`);
   });
 });
 

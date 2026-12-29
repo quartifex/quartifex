@@ -1,57 +1,66 @@
 import { readFileSync } from "node:fs";
-import { expect, test } from "@playwright/test";
+import { expect, type Page, test } from "@playwright/test";
 
-// The built count comes from the catalog, so marking an item built never breaks this test.
-const catalog = JSON.parse(
-  readFileSync(new URL("../../../catalog/catalog.json", import.meta.url), "utf8"),
-) as Array<{ state: string }>;
-const built = catalog.filter((entry) => entry.state === "built").length;
+/** The numbers the page states about itself, so adding a tool or a piece never breaks a test. */
+async function stated(page: Page) {
+  const lede = await page.getByText(/\d+ tools, \d+ code modules/).innerText();
+  const [tools = 0, code = 0, kits = 0, pieces = 0] = (lede.match(/\d+/g) ?? []).map(Number);
+  return { tools, code, kits, pieces, all: tools + code + kits + pieces };
+}
+
+const shelf = (page: Page, name: string) => page.getByRole("region", { name, exact: true });
+const cards = (page: Page) => page.locator("#catalog ol > li");
 
 test.describe("hub", () => {
-  test("lists every catalog item, grouped", async ({ page }) => {
+  test("lists everything in the library, grouped by kind", async ({ page }) => {
     await page.goto("/");
-    await expect(page.getByTestId("item-card")).toHaveCount(63);
-    await expect(page.getByRole("heading", { name: /Libraries\s*30/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Sites\s*19/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: /Lab\s*14/ })).toBeVisible();
+    const count = await stated(page);
+    expect(count.all).toBeGreaterThan(0);
+    await expect(cards(page)).toHaveCount(count.all);
+    await expect(shelf(page, "Tools").getByRole("listitem")).toHaveCount(count.tools);
+    await expect(shelf(page, "Code").getByRole("listitem")).toHaveCount(count.code);
+    await expect(shelf(page, "Design").getByRole("listitem")).toHaveCount(count.kits);
+    for (const realm of ["Terra", "Caelum", "Anima", "Materia"]) {
+      await expect(shelf(page, realm).getByRole("listitem").first()).toBeVisible();
+    }
   });
 
-  test("filters by kind, status and text", async ({ page }) => {
+  test("filters by kind, and searches", async ({ page }) => {
     await page.goto("/");
-    const cards = page.getByTestId("item-card");
-    const count = page.getByTestId("result-count");
+    const count = await stated(page);
+    await page.getByRole("radio", { name: "Tools" }).check();
+    await expect(cards(page)).toHaveCount(count.tools);
+    await expect(shelf(page, "Code")).toHaveCount(0);
+    await page.getByRole("radio", { name: "All" }).check();
+    await expect(cards(page)).toHaveCount(count.all);
 
-    await page.getByRole("button", { name: "Sites" }).click();
-    await expect(cards).toHaveCount(19);
-    await expect(count).toHaveText("19 items");
-
-    await page.getByRole("button", { name: "All" }).first().click();
-    await page.getByRole("searchbox", { name: "Search the catalog" }).fill("plumb");
-    await expect(cards).toHaveCount(1);
-    await expect(count).toHaveText("1 item");
-
-    await page.getByRole("searchbox", { name: "Search the catalog" }).fill("");
-    await page.getByRole("button", { name: "Built" }).click();
-    await expect(cards).toHaveCount(built);
-    await page.getByRole("searchbox", { name: "Search the catalog" }).fill("bespoke");
-    // Nothing matches; the empty state must say so rather than show a blank page.
-    await expect(cards).toHaveCount(0);
-    await expect(page.getByText("Nothing matches those filters.")).toBeVisible();
+    await page.goto("/?q=eremos");
+    await expect(page.getByText("1 in the library match “eremos”.")).toBeVisible();
+    await expect(cards(page)).toHaveCount(1);
+    // Nothing matches; the page must say so rather than show a blank.
+    await page.goto("/?q=no-such-thing");
+    await expect(page.getByText("0 in the library match “no-such-thing”.")).toBeVisible();
+    await expect(cards(page)).toHaveCount(0);
   });
 
-  test("every card has an inline icon and reaches its item page", async ({ page }) => {
+  test("every card leads to a page that opens", async ({ page, request }) => {
     await page.goto("/");
-    // Root SVGs only: some icons nest a second <svg> inside.
-    await expect(page.locator('[data-testid="item-card"] > div > svg')).toHaveCount(63);
-    await page.getByRole("link", { name: "plumb", exact: true }).click();
-    await expect(page).toHaveURL(/\/plumb$/);
+    const { all } = await stated(page);
+    const hrefs = await cards(page)
+      .locator("a")
+      .evaluateAll((links) => links.map((a) => a.getAttribute("href") ?? ""));
+    expect(hrefs).toHaveLength(all);
+    for (const href of new Set(hrefs.map((h) => h.split("#")[0] ?? ""))) {
+      expect((await request.get(href)).status(), href).toBe(200);
+    }
+  });
+
+  test("item pages name the package, and say when it is not built", async ({ page }) => {
+    await page.goto("/plumb");
     await expect(page.getByRole("heading", { level: 1, name: "plumb" })).toBeVisible();
     await expect(page.getByText("pnpm add @quartifex/plumb")).toBeVisible();
     await page.goto("/bespoke");
     await expect(page.getByText("Not built yet.")).toBeVisible();
-    await page.goto("/");
-    await page.getByRole("link", { name: "frameguide", exact: true }).click();
-    await expect(page).toHaveURL(/\/lab\/frameguide$/);
   });
 
   test("is operable by keyboard", async ({ page }) => {
@@ -114,17 +123,15 @@ test.describe("hub", () => {
     );
   });
 
-  test("honours reduced motion: icon animation is switched off", async ({ page }) => {
+  test("honours reduced motion: no loop plays, even under the pointer", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    const running = await page
-      .locator('[data-testid="item-card"] svg')
-      .first()
-      .evaluate(
-        (svg) =>
-          svg.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length,
-      );
-    expect(running).toBe(0);
+    await shelf(page, "Terra").getByRole("listitem").first().hover();
+    await page.waitForTimeout(500);
+    const playing = await page
+      .locator("#catalog video")
+      .evaluateAll((videos) => videos.filter((v) => !(v as HTMLVideoElement).paused).length);
+    expect(playing).toBe(0);
   });
 
   test("unknown items are a 404, and Lab seeds live only under /lab", async ({ page }) => {

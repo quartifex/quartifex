@@ -1,13 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { type NextRequest, NextResponse } from "next/server";
+import { hasSupabase, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 /** Keeps the Supabase session fresh on every page request and guards /account. */
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "",
-    {
+  let signedIn = false;
+  if (hasSupabase) {
+    const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
       cookies: {
         getAll: () => request.cookies.getAll(),
         setAll: (list) => {
@@ -16,11 +16,11 @@ export async function proxy(request: NextRequest) {
           for (const { name, value, options } of list) response.cookies.set(name, value, options);
         },
       },
-    },
-  );
-  const { data } = await supabase.auth.getUser();
+    });
+    signedIn = Boolean((await supabase.auth.getUser()).data.user);
+  }
 
-  if (!data.user && request.nextUrl.pathname.startsWith("/account")) {
+  if (!signedIn && request.nextUrl.pathname.startsWith("/account")) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.search = `?next=${encodeURIComponent(request.nextUrl.pathname)}`;
