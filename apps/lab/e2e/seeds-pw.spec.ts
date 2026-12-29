@@ -50,11 +50,16 @@ test.describe("Lab seeds, weekly drops", () => {
     await expect(sticker).toHaveAttribute("aria-pressed", "true");
   });
 
+  // Slow without a GPU: a CI runner compiles the scene in software.
   test("mini-explode and logo-extrude mount a canvas", async ({ page }) => {
     await page.goto("/lab/mini-explode");
-    await expect(page.getByTestId("me-stage").locator("canvas")).toHaveCount(1);
+    await expect(page.getByTestId("me-stage").locator("canvas")).toHaveCount(1, {
+      timeout: 15_000,
+    });
     await page.goto("/lab/logo-extrude");
-    await expect(page.getByTestId("le-stage").locator("canvas")).toHaveCount(1);
+    await expect(page.getByTestId("le-stage").locator("canvas")).toHaveCount(1, {
+      timeout: 15_000,
+    });
   });
 
   test("the remaining seeds render", async ({ page }) => {
