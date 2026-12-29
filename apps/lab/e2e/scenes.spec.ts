@@ -69,7 +69,10 @@ test.describe("anatomy", () => {
   test("turns Play off under reduced motion", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/anatomy");
-    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeDisabled();
+    // The page reads the setting once it is interactive, which takes a while without a GPU.
+    await expect(page.getByRole("button", { name: "Play", exact: true })).toBeDisabled({
+      timeout: 15_000,
+    });
   });
 });
 
